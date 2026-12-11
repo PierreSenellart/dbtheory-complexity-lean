@@ -1,0 +1,39 @@
+{
+  "title": "Machine-checking two years of database theory complexity results: results and data",
+  "upload_type": "dataset",
+  "description": "<p>Lean files and data of the study reported in the paper “Machine-Checking Two Years of Database Theory Complexity Results, with Logic and with Machines”: every hardness or completeness result of PODS and ICDT 2025 and 2026 stated for a class that both libraries of the study define, formalized in Lean by a language model from the published text, in two settings, one based on descriptive complexity and one based on Turing machines.</p><p>For every result and setting: the problem definition, the statement, and the proof or the report of its run; one line of data per result and setting (outcome, cost, durations, sizes, tokens); the repeats of the proof runs; the patch and the linters of the machine setting; and a result outside the sample, formalized apart from the study. <code>PAPERS.md</code> cites the papers of the sample, each with its license.</p>",
+  "creators": [
+    {
+      "name": "Senellart, Pierre",
+      "affiliation": "DI ENS, ENS, PSL University, CNRS, Inria",
+      "orcid": "0000-0002-7909-5369"
+    },
+    {
+      "name": "Gnatenko, Anton",
+      "affiliation": "DI ENS, ENS, PSL University, CNRS, Inria",
+      "orcid": "0000-0003-1499-2090"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "descriptive complexity",
+    "first-order reductions",
+    "computational complexity",
+    "database theory",
+    "Lean",
+    "formalization",
+    "language models"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.21678423",
+      "relation": "references",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "arXiv:2609.18261",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}
