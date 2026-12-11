@@ -1,0 +1,51 @@
+#!/bin/bash
+# check-result <result-directory> <library>
+#
+# Checks again the stored proof of a result of the logical setting: the
+# problem definition, the statement, and the proof of <result-directory>
+# (for instance results/2025/pods3725245-prop78b, or its repeat/ directory
+# when the repeat ended with a proof) are copied to a temporary
+# Lake project that depends on the library (<library>, a checkout of it at the version of the study
+# that is built), and the check of a proof run is run there: the project
+# builds, `main : MainStatement` is proved, and nothing depends on `sorry` or
+# on an axiom other than propext, Classical.choice, and Quot.sound. The
+# library must be built.
+set -euo pipefail
+res=$(cd "${1:?usage: check-result <result-directory> <library>}" && pwd)
+top=$(cd "$(dirname "$0")" && pwd); lib=$(cd "${2:?usage: check-result <result-directory> <library>}" && pwd)
+checks=$top/checks
+proof=$res
+[ -f "$proof/Proof.lean" ] || { echo "no stored proof in $res"; exit 2; }
+t=$(mktemp -d -t check-result-XXXXXX); trap 'rm -rf "$t"' EXIT
+mkdir "$t/scripts"
+# The proof of a repeat (<result>/repeat) is of the statement of the result.
+st=$res; [ -f "$st/Spec.lean" ] || st=$(dirname "$res")
+cp "$st"/Problem.lean "$st"/Problem.NOTES.md "$st"/Spec.lean "$st"/Spec.NOTES.md "$t/"
+cp -r "$proof"/Proof.lean "$t/"; [ -d "$proof/Proof" ] && cp -r "$proof/Proof" "$t/"
+roots='"Problem", "Spec", "Proof"'
+if grep -q -E '^\s*import Coding\s*$' "$t/Spec.lean"; then
+  cp "$checks/Coding.lean" "$t/"; roots='"Problem", "Coding", "Spec", "Proof"'
+fi
+cp "$checks/check.sh" "$checks/CheckProof.lean" "$checks/CompiledAsDefined.lean" "$t/scripts/"
+echo proof > "$t/scripts/stage"; : > "$t/scripts/frozen.sha256"; cp "$lib/lean-toolchain" "$t/"
+python3 - "$lib" "$t" "$roots" <<'PY'
+import json, os, sys
+lib, run, roots = sys.argv[1:4]
+m = json.load(open(lib + "/lake-manifest.json"))
+name = m.get("name", "logic").strip("«»")   # the manifest quotes a name that has a hyphen or is a keyword
+pkdir = lib + "/.lake/packages"
+config = "lakefile.toml" if os.path.exists(lib + "/lakefile.toml") else "lakefile.lean"
+pk = [{"type": "path", "name": f"«{name}»", "dir": lib, "inherited": False, "scope": "",
+       "manifestFile": "lake-manifest.json", "configFile": config}]
+for p in m["packages"]:
+    d = p["dir"] if p.get("type") == "path" else f"{pkdir}/{p['name']}"
+    pk.append({"type": "path", "name": p["name"], "dir": d, "inherited": True, "scope": p.get("scope", ""),
+               "manifestFile": p.get("manifestFile", "lake-manifest.json"),
+               "configFile": p.get("configFile", "lakefile.lean")})
+json.dump({"version": m["version"], "packagesDir": ".lake/packages", "packages": pk, "name": "run",
+           "lakeDir": ".lake"}, open(run + "/lake-manifest.json", "w"), indent=1)
+open(run + "/lakefile.toml", "w").write(
+    f'name = "run"\ndefaultTargets = ["Run"]\n\n[[require]]\nname = "{name}"\npath = "{lib}"\n\n'
+    f'[[lean_lib]]\nname = "Run"\nroots = [{roots}]\n')
+PY
+(cd "$t" && bash scripts/check.sh | tail -4)

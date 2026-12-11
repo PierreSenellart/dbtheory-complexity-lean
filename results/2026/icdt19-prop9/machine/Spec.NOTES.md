@@ -1,0 +1,86 @@
+# Notes on Spec.lean (MinNodeMaxFlow is NP-complete, Proposition 9)
+
+## The statement
+
+```lean
+def MainStatement : Prop := Cslib.Complexity.NPComplete Spec.enc {i | Problem.IsYes i}
+```
+
+`Cslib.Complexity.NPComplete encB B` (cslib-frontier,
+`CslibFrontier/Computability/Complexity/Reduction.lean`) is `PolyTimeComplete @NP encB B`: the
+set `B` is in `NP` with respect to the encoding `encB`, and every problem in `NP`, whatever the
+type of its instances and whatever their encoding, reduces to `B` by a map computable in
+polynomial time on multitape Turing machines. The problem is the set of yes-instances
+`Problem.IsYes` of Problem.lean, unchanged: the decision version with input a flow network and a
+bound `κ`, asking whether some maximum flow has at most `κ` active nodes (see Problem.NOTES.md).
+
+## The encoding `Spec.enc`
+
+Only the library's standard encodings are used (`Turing.MultiTapeTM` namespace):
+
+| Component | Encoding |
+|---|---|
+| `numNodes` | `encUnary`: `numNodes` copies of `true` |
+| `edges` | `encList encEdge`: the concatenation of the framed encodings of the edges, in list order |
+| `source`, `sink`, `κ` | `encNat`: binary, least significant bit first (`Nat.bits`; `0` is the empty word) |
+| an edge `(u, v, c)` | `encEdge = encPair encNat (encPair encNat (encOption encNat))` |
+| capacity `c` | `encOption encNat`: `none` (infinite) is the empty word, `some k` is `true :: Nat.bits k` |
+
+The instance is encoded with the library command `enc_structure`, which produces the
+right-nested framed tuple of the fields in declaration order:
+`enc I = encFields (I.numNodes, I.edges, I.source, I.sink, I.κ)` with
+`encFields = encPair encUnary (encPair (encList encEdge) (encPair encNat (encPair encNat encNat)))`
+(lemma `Spec.enc_apply`). `encPair e₁ e₂ (a, b) = frame (e₁ a) ++ e₂ b`, where `frame` doubles
+every bit behind a `true` marker and ends with the terminator `false`, so every component but the
+last is self-delimiting. Injectivity comes from the library's constructions (`enc` is an
+embedding by construction). Everything is computable; e.g. the instance with 2 nodes, edges
+`(0,1,some 3)` and `(0,1,none)`, source 0, sink 1 and `κ = 1` evaluates to a 59-bit word.
+
+### Choices
+
+1. **Number of nodes in unary.** `Problem.size` counts `numNodes` itself, not its binary
+   length (a network with `n` nodes has size at least `n`, as when the nodes are listed).
+   A binary encoding of `numNodes` would make `Problem.size` exponential in the encoding length
+   (an instance with many isolated nodes and no edges), so `size_le_enc` would fail. The unary
+   encoding makes the encoding length and `Problem.size` linearly related, matching the size
+   measure fixed in Problem.lean.
+2. **All other numbers in binary**: edge endpoints, the source, the sink, `κ`, and finite
+   capacities, as `Problem.size` counts them (via `bitLength`). Binary capacities are the
+   standard encoding of a flow network; the paper gives no unary encoding.
+3. **Infinite capacity** is the `none` case of the option encoding (empty word), and a finite
+   capacity `k` is a marker `true` followed by its binary digits, mirroring `Problem.capSize`
+   (one marker bit plus the binary length).
+4. **Edge order and multiplicities are kept**: the list of edges is encoded as is, since flows
+   are indexed by positions in this list. No canonical form (sorting, merging parallel edges,
+   removing self-loops) is applied.
+5. **Ill-formed instances are encoded too.** `enc` is defined on every `Problem.Instance`,
+   including those that are not well-formed networks (endpoints out of range, `source = sink`);
+   they are no-instances by `Problem.IsYes`, as in Problem.NOTES.md. Bit strings that are not
+   encodings of any instance are not instances: the library's `NP` and reductions are stated on
+   `Problem.Instance` through `enc`.
+6. **Little-endian binary** (`Nat.bits`) is the library's `encNat`, so the library's arithmetic
+   certificates apply directly.
+7. **`enc_structure`** rather than a hand-written tuple: it generates `Spec.enc_apply`,
+   field-length bounds (`Spec.enc_numNodes_length_le`, …) and the scoped `fun_prop` rules for
+   field projections and construction, which are the library's interface for this layout.
+
+## Size bounds
+
+Both bounds are linear (degree `d = 1`):
+
+- `Spec.enc_length_le`: `(enc i).length ≤ 14 * (Problem.size i + 1)`;
+- `Spec.size_le_enc`: `Problem.size i ≤ 1 * ((enc i).length + 1)`.
+
+They follow from the exact lengths `Spec.length_encEdge` and `Spec.length_enc`, the per-edge
+bounds `Spec.encEdge_bounds` (`|encEdge e| ≤ 2·edgeSize e` and `edgeSize e ≤ 2·|encEdge e| + 1`),
+their sum over the edge list `Spec.encList_edges_bounds`, and the comparison of
+`Problem.bitLength x = max 1 (Nat.size x)` with the `Nat.size x` digits of `encNat x`
+(`Spec.size_le_bitLength`, `Spec.bitLength_le_size`, `Spec.one_le_bitLength`).
+
+## Auxiliary declarations in `Spec`
+
+`encEdge`, `encFields` and the declarations generated by `enc_structure`, `size_le_bitLength`,
+`bitLength_le_size`, `one_le_bitLength`, `length_encEdge`, `encEdge_bounds`,
+`encList_edges_bounds`, `length_enc`. All are proved; no `sorry` and no axiom beyond `propext`,
+`Classical.choice` and `Quot.sound` is used. `MainStatement` is stated only, neither proved nor
+assumed.

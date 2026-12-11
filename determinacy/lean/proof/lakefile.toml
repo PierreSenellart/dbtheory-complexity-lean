@@ -1,0 +1,10 @@
+name = "run"
+defaultTargets = ["Run"]
+
+[[require]]
+name = "cslib-frontier"
+path = "../cslib-frontier"
+
+[[lean_lib]]
+name = "Run"
+roots = ["Problem", "Spec", "Proof"]

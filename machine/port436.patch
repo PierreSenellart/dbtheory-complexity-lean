@@ -1,0 +1,1114 @@
+diff --git a/CslibFrontier/Algorithms/ThreeSum/ChanHe/Recursion.lean b/CslibFrontier/Algorithms/ThreeSum/ChanHe/Recursion.lean
+index 556f41c..0de4461 100644
+--- a/CslibFrontier/Algorithms/ThreeSum/ChanHe/Recursion.lean
++++ b/CslibFrontier/Algorithms/ThreeSum/ChanHe/Recursion.lean
+@@ -213,7 +213,7 @@ theorem height_pos (n : ℕ) : 1 ≤ height n :=
+ /-- `2^(height n) ≤ 2⌊log₂ n⌋ + 2`. -/
+ private theorem two_pow_height_le (n : ℕ) : 2 ^ height n ≤ 2 * Nat.log 2 n + 2 := by
+   have hlt : 2 ^ (height n - 1) < Nat.log 2 n + 2 :=
+-    Nat.pow_pred_clog_lt_self (b := 2) (x := Nat.log 2 n + 2) (by norm_num) (by omega)
++    Nat.pow_pred_clog_lt_self (b := 2) (x := Nat.log 2 n + 2) (by omega)
+   rw [← Nat.sub_add_cancel (height_pos n), pow_succ]
+   omega
+ 
+diff --git a/CslibFrontier/Algorithms/WordRAM/ExactTriangle/RecordProduct/NumericBounds.lean b/CslibFrontier/Algorithms/WordRAM/ExactTriangle/RecordProduct/NumericBounds.lean
+index 3e87bf2..068190b 100644
+--- a/CslibFrontier/Algorithms/WordRAM/ExactTriangle/RecordProduct/NumericBounds.lean
++++ b/CslibFrontier/Algorithms/WordRAM/ExactTriangle/RecordProduct/NumericBounds.lean
+@@ -95,7 +95,7 @@ theorem wordBound_le_pow {n D g p A κ : ℕ} (hn : 1 ≤ n)
+   let b := n + 2
+   have hb : 1 < b := by dsimp only [b]; omega
+   have hc := Nat.clog_pos (by decide : 1 < (2 : ℕ)) hb
+-  have hp2 := Nat.pow_pred_clog_lt_self (by decide : 1 < (2 : ℕ)) hb
++  have hp2 := Nat.pow_pred_clog_lt_self 2 hb
+   have he : Nat.clog 2 b = (Nat.clog 2 b).pred + 1 := (Nat.succ_pred_eq_of_pos hc).symm
+   have hbase : 2 ^ Nat.clog 2 b ≤ b ^ 2 := by
+     rw [he, pow_succ]
+diff --git a/CslibFrontier/Algorithms/WordRAM/MatrixMultiplication/Schonhage/Callable/Bounds.lean b/CslibFrontier/Algorithms/WordRAM/MatrixMultiplication/Schonhage/Callable/Bounds.lean
+index 9d0d427..8068c42 100644
+--- a/CslibFrontier/Algorithms/WordRAM/MatrixMultiplication/Schonhage/Callable/Bounds.lean
++++ b/CslibFrontier/Algorithms/WordRAM/MatrixMultiplication/Schonhage/Callable/Bounds.lean
+@@ -29,7 +29,7 @@ open Cslib.Algorithms.MatrixMultiplication.Schonhage
+ /-- The reserved window has a fixed polynomial size in original dimensions and query count. -/
+ theorem windowSize_le (N Q : ℕ) : windowSize N Q ≤ (2 * (N + Q + 3)) ^ 128 := by
+   have hc := Nat.clog_pos (by decide : 1 < (2 : ℕ)) (by omega : 1 < N + Q + 3)
+-  have hp := Nat.pow_pred_clog_lt_self (by decide : 1 < (2 : ℕ)) (by omega : 1 < N + Q + 3)
++  have hp := Nat.pow_pred_clog_lt_self 2 (by omega : 1 < N + Q + 3)
+   have he : Nat.clog 2 (N + Q + 3) = (Nat.clog 2 (N + Q + 3)).pred + 1 :=
+     (Nat.succ_pred_eq_of_pos hc).symm
+   have hceil : 2 ^ Nat.clog 2 (N + Q + 3) ≤ 2 * (N + Q + 3) := by
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/CountingBound.lean b/CslibFrontier/Computability/Circuit/Boolean/CountingBound.lean
+index 382f742..bff3fcc 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/CountingBound.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/CountingBound.lean
+@@ -31,7 +31,7 @@ union bounds over small circuits need.
+ ## Main results
+ 
+ * `Cslib.Circuits.Boolean.card_computableFunctions_le_two_pow`:
+-  `(computableFunctions n s).card ≤ 2 ^ computableFunctionsLogBound n s`.
++  `(computableFunctions n s).ncard ≤ 2 ^ computableFunctionsLogBound n s`.
+ * `Cslib.Circuits.Boolean.computableFunctionsLogBound_le_poly`: the exponent is at most
+   `(s + 1) (2 (n + s + 1) + 3)`.
+ * `Cslib.Circuits.Boolean.card_computableFunctions_two_pow_div_five_mul_le`: for `n ≥ 16`, at most
+@@ -48,7 +48,7 @@ public section
+ 
+ namespace Cslib.Circuits.Boolean
+ 
+-/-- An explicit `s log(n + s)` upper bound on `log₂ (computableFunctions n s).card`, derived from
++/-- An explicit `s log(n + s)` upper bound on `log₂ (computableFunctions n s).ncard`, derived from
+ `card_computableFunctions_mul_factorial_le`. -/
+ @[expose] def computableFunctionsLogBound (n s : ℕ) : ℕ :=
+   (s + 1) * (2 * Nat.clog 2 (n + s + 1) + 3)
+@@ -56,7 +56,7 @@ namespace Cslib.Circuits.Boolean
+ /-- The number of `n`-input Boolean functions of De Morgan circuit complexity at most `s` is at most
+ `2 ^ computableFunctionsLogBound n s`. -/
+ theorem card_computableFunctions_le_two_pow (n s : ℕ) :
+-    (computableFunctions n s).card ≤ 2 ^ computableFunctionsLogBound n s := by
++    (computableFunctions n s).ncard ≤ 2 ^ computableFunctionsLogBound n s := by
+   set L := Nat.clog 2 (n + s + 1)
+   have hns : n + s + 1 ≤ 2 ^ L := Nat.le_pow_clog (by decide) (n + s + 1)
+   have hs1 : s + 1 ≤ 2 ^ L := (by omega : s + 1 ≤ n + s + 1).trans hns
+@@ -76,8 +76,8 @@ theorem card_computableFunctions_le_two_pow (n s : ℕ) :
+         ≤ 2 ^ L * 2 ^ L := Nat.mul_le_mul hs1 hns0
+       _ = 2 ^ (2 * L) := by rw [← pow_add, two_mul]
+       _ ≤ 2 ^ (2 * L + 3) := Nat.pow_le_pow_right (by decide) (by omega)
+-  calc (computableFunctions n s).card
+-      ≤ (computableFunctions n s).card * s.factorial :=
++  calc (computableFunctions n s).ncard
++      ≤ (computableFunctions n s).ncard * s.factorial :=
+         Nat.le_mul_of_pos_right _ (Nat.factorial_pos s)
+     _ ≤ (s + 1) * (5 * (n + s + 1) ^ 2) ^ s * (n + s) :=
+         card_computableFunctions_mul_factorial_le n s
+@@ -120,9 +120,9 @@ fails (at `n = 100`, `3 s log₂ s ≈ 0.27 · 2 ^ n`), but any bound `2 ^ (c ·
+ proves the theorem. Here the factorial count `card_computableFunctions_mul_factorial_le` gives
+ `c = 1 / 4`. -/
+ theorem card_computableFunctions_two_pow_div_five_mul_le {n : ℕ} (hn : 16 ≤ n) :
+-    (computableFunctions n (2 ^ n / (5 * n))).card ≤ 2 ^ (2 ^ n / 4) := by
++    (computableFunctions n (2 ^ n / (5 * n))).ncard ≤ 2 ^ (2 ^ n / 4) := by
+   set s := 2 ^ n / (5 * n)
+-  set c := (computableFunctions n s).card
++  set c := (computableFunctions n s).ncard
+   have h64 := mul_sq_le_two_pow hn
+   have hsn : 5 * n * s ≤ 2 ^ n := Nat.mul_div_le _ _
+   have hs : n + 1 ≤ s := (Nat.le_div_iff_mul_le (by omega)).mpr (by nlinarith)
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/HardCore/Set.lean b/CslibFrontier/Computability/Circuit/Boolean/HardCore/Set.lean
+index 0ed7655..5f77603 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/HardCore/Set.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/HardCore/Set.lean
+@@ -233,7 +233,7 @@ functions of De Morgan circuit complexity at most `s`, then `f` has a hard-core
+ theorem IsHardCoreMeasure.exists_isHardCoreSet_sub {f : BooleanFunction n} {s : ℕ} {δ ε η : ℝ}
+     {M : BitString n → ℝ} (hM : IsHardCoreMeasure f s δ ε M) (hε : 0 ≤ ε) (hη : 0 ≤ η)
+     (hηδ : η < δ)
+-    (hcount : (#(computableFunctions n s) + 1) * Real.exp (-2 * η ^ 2 * 2 ^ n) < 1) :
++    (hcount : ((computableFunctions n s).ncard + 1) * Real.exp (-2 * η ^ 2 * 2 ^ n) < 1) :
+     ∃ H, IsHardCoreSet f s (δ - η) (ε + η / (δ - η)) H := by
+   have hN : (0 : ℝ) < 2 ^ n := by positivity
+   have hexp : -2 * (η * 2 ^ n) ^ 2 / 2 ^ n = -2 * η ^ 2 * 2 ^ n := by
+@@ -247,13 +247,16 @@ theorem IsHardCoreMeasure.exists_isHardCoreSet_sub {f : BooleanFunction n} {s :
+     · exact h
+     · linarith
+   obtain ⟨H, hsize, hH⟩ := exists_finset_card_agree_lt (t := η * 2 ^ n) f M hM.mem_Icc
+-    (computableFunctions n s) ⟨le_min (by linarith) zero_le_one, min_le_right _ _⟩ hagree
++    (computableFunctions n s).toFinite.toFinset
++    ⟨le_min (by linarith) zero_le_one, min_le_right _ _⟩
++    (fun g hg => hagree g ((Set.Finite.mem_toFinset _).mp hg))
+     (by positivity)
+-    (by rw [hexp]; exact hcount)
++    (by rw [hexp, ← Set.ncard_eq_toFinset_card]; exact hcount)
+   have hcard : (δ - η) * 2 ^ n < #H := by nlinarith [hM.mul_two_pow_le_sum]
+   have hgap : 0 < δ - η := sub_pos.mpr hηδ
+   refine ⟨H, hcard.le, fun g hg => ?_⟩
+-  have h := hH g (Circuits.mem_computableFunctions_iff_complexity_le.mpr hg)
++  have h := hH g ((Set.Finite.mem_toFinset _).mpr
++    (Circuits.mem_computableFunctions_iff_complexity_le.mpr hg))
+   have hmin : min (1 / 2 + ε) 1 * (#H : ℝ) ≤ (1 / 2 + ε) * #H :=
+     mul_le_mul_of_nonneg_right (min_le_left _ _) (Nat.cast_nonneg _)
+   have hslack : η * 2 ^ n ≤ η / (δ - η) * #H := by
+@@ -311,7 +314,7 @@ density `δ + γ δ (1 - δ)` (`IsHardCoreMeasure.pad`), so that rounding it
+ theorem IsHardCoreMeasure.exists_isHardCoreSet {f : BooleanFunction n} {s : ℕ} {δ ε γ : ℝ}
+     {M : BitString n → ℝ} (hM : IsHardCoreMeasure f s δ ε M) (hδ : 0 < δ) (hδ1 : δ < 1)
+     (hε : 0 ≤ ε) (hγ : 0 < γ) (hγ1 : γ ≤ 1)
+-    (hcount : (#(computableFunctions n s) + 1) *
++    (hcount : ((computableFunctions n s).ncard + 1) *
+       Real.exp (-2 * (γ * δ * (1 - δ)) ^ 2 * 2 ^ n) < 1) :
+     ∃ H, IsHardCoreSet f s δ (ε + 2 * γ) H := by
+   have hγδ : γ * δ ≤ 1 := by nlinarith
+@@ -342,7 +345,7 @@ theorem exists_isHardCoreSet {f : BooleanFunction n} {s T : ℕ} {δ ε γ : ℝ
+     (hf : ∀ g : BooleanFunction n,
+       complexity interpretation (single g) ≤ T * s + (2 + T * (2 * (T + 2))) →
+         (#{x | g x = f x} : ℝ) / 2 ^ n ≤ 1 - δ)
+-    (hcount : (#(computableFunctions n s) + 1) *
++    (hcount : ((computableFunctions n s).ncard + 1) *
+       Real.exp (-2 * (γ * δ * (1 - δ)) ^ 2 * 2 ^ n) < 1) :
+     ∃ H, IsHardCoreSet f s δ (ε + 2 * γ) H := by
+   obtain ⟨M, hM⟩ := exists_isHardCoreMeasure hδ hε hT hf
+@@ -360,7 +363,7 @@ theorem exists_isHardCoreSet_of_le {f : BooleanFunction n} {S T : ℕ} {δ ε γ
+     (hS : 2 + T * (2 * (T + 2)) ≤ S)
+     (hf : ∀ g : BooleanFunction n, complexity interpretation (single g) ≤ S →
+       (#{x | g x = f x} : ℝ) / 2 ^ n ≤ 1 - δ)
+-    (hcount : (#(computableFunctions n ((S - (2 + T * (2 * (T + 2)))) / T)) + 1) *
++    (hcount : ((computableFunctions n ((S - (2 + T * (2 * (T + 2)))) / T)).ncard + 1) *
+       Real.exp (-2 * (γ * δ * (1 - δ)) ^ 2 * 2 ^ n) < 1) :
+     ∃ H, IsHardCoreSet f ((S - (2 + T * (2 * (T + 2)))) / T) δ (ε + 2 * γ) H := by
+   obtain ⟨M, hM⟩ := exists_isHardCoreMeasure_of_le hδ hε hT hS hf
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/HardnessAmplification/RandomFunction.lean b/CslibFrontier/Computability/Circuit/Boolean/HardnessAmplification/RandomFunction.lean
+index 0325f99..9de6d2b 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/HardnessAmplification/RandomFunction.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/HardnessAmplification/RandomFunction.lean
+@@ -175,18 +175,19 @@ theorem exists_forall_complexity_le_card_agree_lt {n : ℕ} (hn : 400 ≤ n) :
+       _ = exp (L - 2 * t ^ 2 / 2 ^ n) := by rw [← exp_add]; ring_nf
+       _ < exp 0 := exp_lt_exp.mpr (by linarith)
+       _ = 1 := exp_zero
+-  let bad : Finset (BooleanFunction n) := (computableFunctions n S).biUnion fun g =>
++  have hfin := (computableFunctions n S).toFinite
++  let bad : Finset (BooleanFunction n) := hfin.toFinset.biUnion fun g =>
+     {f | (2 : ℝ) ^ n / 2 + t ≤ #{x | g x = f x}}
+   have hbad : (#bad : ℝ) < 2 ^ 2 ^ n := by
+-    have hU : #bad ≤ ∑ g ∈ computableFunctions n S,
++    have hU : #bad ≤ ∑ g ∈ hfin.toFinset,
+         #{f : BooleanFunction n | (2 : ℝ) ^ n / 2 + t ≤ #{x | g x = f x}} := card_biUnion_le
+-    calc (#bad : ℝ) ≤ ∑ g ∈ computableFunctions n S,
++    calc (#bad : ℝ) ≤ ∑ g ∈ hfin.toFinset,
+           (#{f : BooleanFunction n | (2 : ℝ) ^ n / 2 + t ≤ #{x | g x = f x}} : ℝ) := by
+           exact_mod_cast hU
+-      _ ≤ ∑ _g ∈ computableFunctions n S, (2 : ℝ) ^ 2 ^ n * exp (-(2 * t ^ 2 / 2 ^ n)) :=
++      _ ≤ ∑ _g ∈ hfin.toFinset, (2 : ℝ) ^ 2 ^ n * exp (-(2 * t ^ 2 / 2 ^ n)) :=
+           sum_le_sum fun g _ => card_filter_add_le_card_agree_le g ht
+-      _ = (#(computableFunctions n S) : ℝ) * (2 ^ 2 ^ n * exp (-(2 * t ^ 2 / 2 ^ n))) := by
+-          rw [sum_const, nsmul_eq_mul]
++      _ = ((computableFunctions n S).ncard : ℝ) * (2 ^ 2 ^ n * exp (-(2 * t ^ 2 / 2 ^ n))) := by
++          rw [sum_const, nsmul_eq_mul, ← Set.ncard_eq_toFinset_card]
+       _ ≤ (2 : ℝ) ^ L * (2 ^ 2 ^ n * exp (-(2 * t ^ 2 / 2 ^ n))) := by
+           gcongr
+           exact_mod_cast card_computableFunctions_le_two_pow n S
+@@ -202,7 +203,7 @@ theorem exists_forall_complexity_le_card_agree_lt {n : ℕ} (hn : 400 ≤ n) :
+   refine ⟨f, S, hS₁, fun g hg => ?_⟩
+   have hgmem : g ∈ computableFunctions n S := mem_computableFunctions_iff_complexity_le.mpr hg
+   have hnot : ¬ (2 : ℝ) ^ n / 2 + t ≤ #{x | g x = f x} := fun h =>
+-    hf (mem_biUnion.mpr ⟨g, hgmem, by simpa using h⟩)
++    hf (mem_biUnion.mpr ⟨g, hfin.mem_toFinset.mpr hgmem, by simpa using h⟩)
+   rw [div_lt_iff₀ hN]
+   have : (1 / 2 + 1 / (S : ℝ)) * 2 ^ n = 2 ^ n / 2 + t := by
+     simp only [t]
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/NaturalProof.lean b/CslibFrontier/Computability/Circuit/Boolean/NaturalProof.lean
+index 37fba22..75bbdd4 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/NaturalProof.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/NaturalProof.lean
+@@ -379,8 +379,8 @@ theorem two_pow_two_pow_le_two_mul_ncard_setOf_lt_complexity (hn : 16 ≤ n) :
+     have h : {f : BooleanFunction n | complexity interpretation (single f) ≤ s} =
+         (computableFunctions n s : Set (BooleanFunction n)) := by
+       ext f
+-      simp only [Set.mem_ofPred_eq, Finset.mem_coe, mem_computableFunctions_iff_complexity_le]
+-    rw [h, Set.ncard_coe_finset]
++      simp only [Set.mem_ofPred_eq, mem_computableFunctions_iff_complexity_le]
++    rw [h]
+     exact card_computableFunctions_two_pow_div_five_mul_le hn
+   have hsum := Set.ncard_add_ncard_compl {f : BooleanFunction n |
+     complexity interpretation (single f) ≤ s}
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/SparseSynthesis.lean b/CslibFrontier/Computability/Circuit/Boolean/SparseSynthesis.lean
+index ccc2c40..b553069 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/SparseSynthesis.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/SparseSynthesis.lean
+@@ -547,7 +547,7 @@ private theorem graphFinset_injective (p : ℕ) :
+ /-- Fewer functions on `p + p` bits have circuits with `2 ^ (p - 4)` gates than there are maps
+ from `p` bits to `p` bits. The count of circuits does not even need its factorial saving. -/
+ private theorem card_computableFunctions_lt {p : ℕ} (hp : 4 ≤ p) :
+-    #(computableFunctions (p + p) (2 ^ (p - 4))) < 2 ^ (p * 2 ^ p) := by
++    (computableFunctions (p + p) (2 ^ (p - 4))).ncard < 2 ^ (p * 2 ^ p) := by
+   set s := 2 ^ (p - 4)
+   have hs : 2 ^ p = 16 * s := by
+     rw [show p = 4 + (p - 4) by omega, pow_add]
+@@ -568,7 +568,7 @@ private theorem card_computableFunctions_lt {p : ℕ} (hp : 4 ≤ p) :
+   have hexp : p + (2 * p + 5) * s + (p + 1) < p * 2 ^ p := by
+     rw [hs]
+     nlinarith only [hp, hs1]
+-  calc #(computableFunctions (p + p) s)
++  calc (computableFunctions (p + p) s).ncard
+       ≤ (s + 1) * (5 * (p + p + s + 1) ^ 2) ^ s * (p + p + s) := hcount
+     _ ≤ 2 ^ p * (2 ^ (2 * p + 5)) ^ s * 2 ^ (p + 1) := by
+       gcongr
+@@ -591,10 +591,12 @@ private theorem exists_hard_graphFinset {p : ℕ} (hp : 4 ≤ p) :
+     rw [card_image_of_injective _ hinj]
+     simp [← pow_mul]
+   obtain ⟨f, hf, hhard⟩ := exists_mem_notMem_of_card_lt_card
+-    ((card_computableFunctions_lt hp).trans_eq hcard.symm)
++    (show #(computableFunctions (p + p) (2 ^ (p - 4))).toFinite.toFinset < #family by
++      rw [← Set.ncard_eq_toFinset_card]
++      exact (card_computableFunctions_lt hp).trans_eq hcard.symm)
+   obtain ⟨φ, -, rfl⟩ := mem_image.mp hf
+   refine ⟨graphFinset φ, card_graphFinset φ, not_le.mp fun h => hhard ?_⟩
+-  exact mem_computableFunctions.mpr (complexity_le_iff.mp h)
++  exact (Set.Finite.mem_toFinset _).mpr (mem_computableFunctions.mpr (complexity_le_iff.mp h))
+ 
+ /-- **Hard sparse indicators.** For `p ≥ 4`, the indicator of some set of exactly `2 ^ p` of
+ the `2 ^ (2 p)` inputs has complexity more than `2 ^ p / 16`. By counting, as in Shannon's lower
+@@ -656,14 +658,14 @@ theorem not_isLittleO_of_dist_complexity_le (b : ℕ → ℝ)
+ /-- The sets of inputs on `n` bits whose indicators have De Morgan circuits with at most `s`
+ gates, the supports of `computableFunctions n s`: the concept class of circuits of size `s`. -/
+ noncomputable def circuitSets (n s : ℕ) : Finset (Finset (BitString n)) :=
+-  (computableFunctions n s).image fun f => ({x | f x = true} : Finset (BitString n))
++  (computableFunctions n s).toFinite.toFinset.image fun f => ({x | f x = true} : Finset (BitString n))
+ 
+ /-- A set is in the concept class of circuits of size `s` exactly when a circuit with at most `s`
+ gates computes its indicator. -/
+ @[simp] theorem mem_circuitSets {n s : ℕ} {T : Finset (BitString n)} :
+     T ∈ circuitSets n s ↔ ∃ c : Circuit signature n 1,
+       c.Computes interpretation (single fun x => decide (x ∈ T)) ∧ c.size ≤ s := by
+-  simp only [circuitSets, mem_image, mem_computableFunctions]
++  simp only [circuitSets, mem_image, Set.Finite.mem_toFinset, mem_computableFunctions]
+   constructor
+   · rintro ⟨f, ⟨c, hc, hs⟩, rfl⟩
+     exact ⟨c, fun x => (hc x).trans (by simp), hs⟩
+diff --git a/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkBounds.lean b/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkBounds.lean
+index 35fd2ba..98c6604 100644
+--- a/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkBounds.lean
++++ b/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkBounds.lean
+@@ -179,7 +179,7 @@ theorem two_pow_clog_choose_le (N d : ℕ) :
+   split_ifs with hd
+   · have hC := Nat.choose_pos hd
+     rcases Nat.lt_or_ge 1 (N.choose d) with h1 | h1
+-    · have h2 := Nat.pow_pred_clog_lt_self one_lt_two h1
++    · have h2 := Nat.pow_pred_clog_lt_self 2 h1
+       have h3 : 1 ≤ Nat.clog 2 (N.choose d) := Nat.succ_le_of_lt (Nat.clog_pos one_lt_two h1)
+       calc 2 ^ Nat.clog 2 (N.choose d) = 2 * 2 ^ (Nat.clog 2 (N.choose d)).pred := by
+             conv_lhs => rw [← Nat.succ_pred_eq_of_pos h3]
+diff --git a/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkSize.lean b/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkSize.lean
+index 9a72189..8ddb515 100644
+--- a/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkSize.lean
++++ b/CslibFrontier/Computability/Circuit/Frontier/TensorNetwork/IncidenceNetworkSize.lean
+@@ -222,7 +222,7 @@ theorem exists_size (c : ℕ) : ∃ C n₀ : ℕ, ∀ n, n₀ ≤ n → ∀ (K :
+         have h2 := hL₀ lam (by omega)
+         have h3 : 2 ^ (lam / 2) ≤ 2 ^ (lam - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+         have h4 : 2 ^ (lam - 1) < n := by
+-          have := Nat.pow_pred_clog_lt_self one_lt_two (show 1 < n by omega)
++          have := Nat.pow_pred_clog_lt_self 2 (show 1 < n by omega)
+           rwa [Nat.pred_eq_sub_one] at this
+         omega
+       have hns36 : n ^ 36 ≤ sizeParam n ^ 36 := Nat.pow_le_pow_left hns _
+diff --git a/CslibFrontier/Computability/Complexity/Classes/BPP/Derandomization/NonExplicitPRG.lean b/CslibFrontier/Computability/Complexity/Classes/BPP/Derandomization/NonExplicitPRG.lean
+index e4012ae..e4a981f 100644
+--- a/CslibFrontier/Computability/Complexity/Classes/BPP/Derandomization/NonExplicitPRG.lean
++++ b/CslibFrontier/Computability/Complexity/Classes/BPP/Derandomization/NonExplicitPRG.lean
+@@ -288,23 +288,24 @@ private theorem exists_forall_complexity_le_abs_sub_lt {ℓ m : ℕ} (hm : 60 
+       _ = exp (L + 1 - 2 ^ ℓ / 50) := by rw [← exp_add]; ring_nf
+       _ < exp 0 := exp_lt_exp.mpr (by linarith)
+       _ = 1 := exp_zero
+-  let bad : Finset (BitString ℓ → BitString m) := (computableFunctions m (m ^ 3)).biUnion
++  have hfin := (Boolean.computableFunctions m (m ^ 3)).toFinite
++  let bad : Finset (BitString ℓ → BitString m) := hfin.toFinset.biUnion
+     fun T => {g | 1 / 10 ≤ |(#{z | T (g z) = true} : ℝ) / 2 ^ ℓ - #{y | T y = true} / 2 ^ m|}
+-  have hU : #bad ≤ ∑ T ∈ computableFunctions m (m ^ 3),
++  have hU : #bad ≤ ∑ T ∈ hfin.toFinset,
+       #{g : BitString ℓ → BitString m |
+         1 / 10 ≤ |(#{z | T (g z) = true} : ℝ) / 2 ^ ℓ - #{y | T y = true} / 2 ^ m|} :=
+     card_biUnion_le
+   have hbad : (#bad : ℝ) < (2 ^ m) ^ 2 ^ ℓ := by
+-    calc (#bad : ℝ) ≤ ∑ T ∈ computableFunctions m (m ^ 3),
++    calc (#bad : ℝ) ≤ ∑ T ∈ hfin.toFinset,
+           (#{g : BitString ℓ → BitString m |
+             1 / 10 ≤ |(#{z | T (g z) = true} : ℝ) / 2 ^ ℓ - #{y | T y = true} / 2 ^ m|} : ℝ) := by
+           exact_mod_cast hU
+-      _ ≤ ∑ _T ∈ computableFunctions m (m ^ 3),
++      _ ≤ ∑ _T ∈ hfin.toFinset,
+           ((2 : ℝ) ^ m) ^ 2 ^ ℓ * (2 * exp (-(2 ^ ℓ / 50))) :=
+           sum_le_sum fun T _ => card_filter_le_abs_sub_le ℓ m T
+-      _ = (#(computableFunctions m (m ^ 3)) : ℝ) *
++      _ = ((Boolean.computableFunctions m (m ^ 3)).ncard : ℝ) *
+           (((2 : ℝ) ^ m) ^ 2 ^ ℓ * (2 * exp (-(2 ^ ℓ / 50)))) := by
+-          rw [sum_const, nsmul_eq_mul]
++          rw [sum_const, nsmul_eq_mul, ← Set.ncard_eq_toFinset_card]
+       _ ≤ (2 : ℝ) ^ L * (((2 : ℝ) ^ m) ^ 2 ^ ℓ * (2 * exp (-(2 ^ ℓ / 50)))) := by
+           gcongr
+           exact_mod_cast card_computableFunctions_le_two_pow m (m ^ 3)
+@@ -318,7 +319,7 @@ private theorem exists_forall_complexity_le_abs_sub_lt {ℓ m : ℕ} (hm : 60 
+     exact_mod_cast hbad
+   obtain ⟨g, -, hg⟩ := exists_mem_notMem_of_card_lt_card hlt
+   refine ⟨g, fun T hT => lt_of_not_ge fun h => hg (mem_biUnion.mpr ⟨T, ?_, ?_⟩)⟩
+-  · exact mem_computableFunctions_iff_complexity_le.mpr hT
++  · exact hfin.mem_toFinset.mpr (mem_computableFunctions_iff_complexity_le.mpr hT)
+   · simpa using h
+ 
+ /-- The corrected output length: `⌈2 ^ (ℓ / 10)⌉` for `ℓ ≥ 2`, and `ℓ` for `ℓ ≤ 1`. -/
+diff --git a/CslibFrontier/Computability/Complexity/Classes/CountingSimulation/BlockNetworks.lean b/CslibFrontier/Computability/Complexity/Classes/CountingSimulation/BlockNetworks.lean
+index 8dc64a7..93ac0da 100644
+--- a/CslibFrontier/Computability/Complexity/Classes/CountingSimulation/BlockNetworks.lean
++++ b/CslibFrontier/Computability/Complexity/Classes/CountingSimulation/BlockNetworks.lean
+@@ -103,7 +103,7 @@ intervals and the schedule of `σ`, with its `numBlocks t * (3 * k + 2)` row ver
+ 
+ /-- An interval of a clock `t` has at most `2 (t + 2)` choice strings. -/
+ theorem two_pow_blockLength_le (t : ℕ) : 2 ^ blockLength t ≤ 2 * (t + 2) := by
+-  have h := Nat.pow_pred_clog_lt_self one_lt_two (by omega : 1 < t + 2)
++  have h := Nat.pow_pred_clog_lt_self 2 (by omega : 1 < t + 2)
+   have hpos := Nat.clog_pos one_lt_two (by omega : 1 < t + 2)
+   unfold blockLength
+   obtain ⟨c, hc⟩ : ∃ c, Nat.clog 2 (t + 2) = c + 1 := ⟨_, (Nat.succ_pred_eq_of_pos hpos).symm⟩
+diff --git a/CslibFrontier/Computability/Complexity/FineGrained/ReplacementParams.lean b/CslibFrontier/Computability/Complexity/FineGrained/ReplacementParams.lean
+index aafb6e6..a3e19ee 100644
+--- a/CslibFrontier/Computability/Complexity/FineGrained/ReplacementParams.lean
++++ b/CslibFrontier/Computability/Complexity/FineGrained/ReplacementParams.lean
+@@ -662,7 +662,7 @@ private theorem eventually_thresholds {β : ℕ} :
+             linarith
+         _ ≤ lam := hnu_sqrt.le
+     exact_mod_cast hprod_r
+-  have h2pow_n : 2 ^ (lam - 1) ≤ n := (Nat.pow_pred_clog_lt_self one_lt_two (by omega)).le
++  have h2pow_n : 2 ^ (lam - 1) ≤ n := (Nat.pow_pred_clog_lt_self 2 (by omega)).le
+   have h16 : (16 : ℝ) ≤ Real.sqrt lam :=
+     (Real.le_sqrt (by norm_num) (Nat.cast_nonneg _)).mpr (by exact_mod_cast hlam)
+   have hβnu_le : β * nu + nu ≤ lam / 4 := by
+diff --git a/CslibFrontier/Computability/Complexity/Problems/Bipartite.lean b/CslibFrontier/Computability/Complexity/Problems/Bipartite.lean
+index d42b6ee..8ec4d90 100644
+--- a/CslibFrontier/Computability/Complexity/Problems/Bipartite.lean
++++ b/CslibFrontier/Computability/Complexity/Problems/Bipartite.lean
+@@ -301,7 +301,8 @@ theorem oddCycleInstance_mem_iff : oddCycleInstance G ∈ USTCON ↔ G ∉ Bipar
+     push Not at h
+     obtain ⟨x, p, hp⟩ := h
+     have hodd : p.length.bodd = true := by
+-      rw [Nat.not_even_iff_odd, Nat.odd_iff, Nat.mod_two_of_bodd] at hp
++      have hp : Odd p.length := by simpa using hp
++      rw [Nat.odd_iff, Nat.mod_two_of_bodd] at hp
+       cases h : p.length.bodd <;> simp_all
+     have hreach := reachable_cv_of_walk G x.isLt p false
+     rw [hodd] at hreach
+diff --git a/CslibFrontier/Computability/MCSP/AntiChecker.lean b/CslibFrontier/Computability/MCSP/AntiChecker.lean
+index a1dde19..d45b679 100644
+--- a/CslibFrontier/Computability/MCSP/AntiChecker.lean
++++ b/CslibFrontier/Computability/MCSP/AntiChecker.lean
+@@ -326,13 +326,17 @@ functions on `n` inputs have circuits with at most `s` gates, then on some set o
+ theorem exists_lt_complexityOn {m b : ℕ} (hm : 0 < m) (hnm : n ≤ m) {f : BooleanFunction n}
+     (hf : m * s + complexity interpretation (single (strictMajority m)) <
+       complexity interpretation (single f))
+-    (hb : #(computableFunctions n s) < 2 ^ b) :
++    (hb : (Boolean.computableFunctions n s).ncard < 2 ^ b) :
+     ∃ S : Finset (BitString n), #S ≤ 16 * b ∧ s < complexityOn interpretation S (single f) := by
+   have hα : Fintype.card (BitString n) ≤ 2 ^ m := by
+     rw [BitString.card]
+     exact Nat.pow_le_pow_right two_pos hnm
++  have hfin := (Boolean.computableFunctions n s).toFinite
+   obtain ⟨S, hS, hanti⟩ :=
+-    exists_isAntiChecker hm hα _ (strictMajority_ne_of_lt_complexity hf) hb
++    exists_isAntiChecker hm hα hfin.toFinset
++      (fun g hg => strictMajority_ne_of_lt_complexity hf g fun i => hfin.mem_toFinset.mp (hg i))
++      (by rw [← Set.ncard_eq_toFinset_card]; exact hb)
++  rw [hfin.coe_toFinset] at hanti
+   exact ⟨S, hS, isAntiChecker_computableFunctions_iff.mp hanti⟩
+ 
+ /-- **Small anti-checkers against circuits**, as Succinct MCSP: under the hypotheses of
+@@ -341,7 +345,7 @@ of Succinct MCSP at threshold `s`. -/
+ theorem exists_ofFunction_notMem {m b : ℕ} (hm : 0 < m) (hnm : n ≤ m) {f : BooleanFunction n}
+     (hf : m * s + complexity interpretation (single (strictMajority m)) <
+       complexity interpretation (single f))
+-    (hb : #(computableFunctions n s) < 2 ^ b) :
++    (hb : (Boolean.computableFunctions n s).ncard < 2 ^ b) :
+     ∃ S : Finset (BitString n), #S ≤ 16 * b ∧
+       SuccinctMCSP.Instance.ofFunction f S s ∉ SuccinctMCSP := by
+   obtain ⟨S, hS, hlt⟩ := exists_lt_complexityOn hm hnm hf hb
+diff --git a/CslibFrontier/Computability/MCSP/AntiChecker/Oracle.lean b/CslibFrontier/Computability/MCSP/AntiChecker/Oracle.lean
+index 9314977..951c8dd 100644
+--- a/CslibFrontier/Computability/MCSP/AntiChecker/Oracle.lean
++++ b/CslibFrontier/Computability/MCSP/AntiChecker/Oracle.lean
+@@ -200,7 +200,7 @@ theorem encQuery_ofSamples_one_zero_notMem_antiCheckerOracle_iff {n s : ℕ}
+     rw [mem_consistent] at hw
+     exact ⟨_, certificateFunction_mem_computableFunctions hw.1, hw.2⟩
+   · rintro ⟨g, hg, hP⟩
+-    rw [← mem_coe, ← image_validCertificates] at hg
++    rw [← image_validCertificates] at hg
+     obtain ⟨w, hw, rfl⟩ := hg
+     exact ⟨w, mem_consistent.2 ⟨mem_coe.1 hw, hP⟩⟩
+ 
+diff --git a/CslibFrontier/Computability/MCSP/Basic.lean b/CslibFrontier/Computability/MCSP/Basic.lean
+index afd0233..bef48cc 100644
+--- a/CslibFrontier/Computability/MCSP/Basic.lean
++++ b/CslibFrontier/Computability/MCSP/Basic.lean
+@@ -155,14 +155,14 @@ theorem mem_of_le {T : BitString (2 ^ n)} (h : ⟨n, T, s⟩ ∈ MCSP) (hst : s
+ /-- There are as many yes-instances of arity `n` and threshold `s` as functions on `n` inputs
+ computable with at most `s` gates. -/
+ theorem ncard_setOf_mem (n s : ℕ) :
+-    {T : BitString (2 ^ n) | ⟨n, T, s⟩ ∈ MCSP}.ncard = (computableFunctions n s).card := by
++    {T : BitString (2 ^ n) | ⟨n, T, s⟩ ∈ MCSP}.ncard = (computableFunctions n s).ncard := by
+   have h : {T : BitString (2 ^ n) | ⟨n, T, s⟩ ∈ MCSP} =
+       truthTable n '' (computableFunctions n s : Set (BooleanFunction n)) := by
+     ext T
+     obtain ⟨f, rfl⟩ := (truthTable n).surjective T
+-    simp only [Set.mem_ofPred_eq, mk_truthTable_mem_iff_mem, Set.mem_image, SetLike.mem_coe,
++    simp only [Set.mem_ofPred_eq, mk_truthTable_mem_iff_mem, Set.mem_image,
+       EmbeddingLike.apply_eq_iff_eq, exists_eq_right]
+-  rw [h, Set.ncard_image_of_injective _ (truthTable n).injective, Set.ncard_coe_finset]
++  rw [h, Set.ncard_image_of_injective _ (truthTable n).injective]
+ 
+ end MCSP
+ 
+diff --git a/CslibFrontier/Computability/MCSP/FormulaMagnification.lean b/CslibFrontier/Computability/MCSP/FormulaMagnification.lean
+index 485a835..ed36637 100644
+--- a/CslibFrontier/Computability/MCSP/FormulaMagnification.lean
++++ b/CslibFrontier/Computability/MCSP/FormulaMagnification.lean
+@@ -143,7 +143,7 @@ yes-instance fraction is at most `1/2`, modulo the formula encoding of three-val
+ 5. **Circuit Model and Counting Bound (`s^{O(s)}` vs. `computableFunctionsLogBound`)**: ECCC Lemma
+    16 and Lemma 26 count fan-in-two Boolean circuits of size at most `s(n)`. Here small functions
+    are `computableFunctions n s` (defined via `Cslib.Circuits.complexity interpretation`), and
+-   `card_computableFunctions_le_two_pow` bounds `(computableFunctions n s).card ≤ 2 ^ M` with
++   `card_computableFunctions_le_two_pow` bounds `(computableFunctions n s).ncard ≤ 2 ^ M` with
+    `M = computableFunctionsLogBound n s = (s + 1) * (2 * Nat.clog 2 (n + s + 1) + 3)` from
+    `Cslib.Circuits.Boolean.card_computableFunctions_mul_factorial_le`; both are in
+    `CslibFrontier.Computability.Circuit.Boolean.CountingBound`.
+@@ -861,14 +861,14 @@ namespace Circuits.Boolean
+ open Classical in
+ /-- **Oliveira–Santhanam Stage 1: random-sampling union bound over `computableFunctions n s`
+ [OliveiraSanthanam2018, Section 3.1, Lemma 16, p. 14].**
+-Suppose `1 ≤ k`, `(computableFunctions n s).card ≤ 2 ^ M`, and `q = k * (M + 2)`. If every function
++Suppose `1 ≤ k`, `(computableFunctions n s).ncard ≤ 2 ^ M`, and `q = k * (M + 2)`. If every function
+ `g ∈ computableFunctions n s` agrees with `f : BooleanFunction n` on at most a
+ `(1 - 1 / k)`-fraction of inputs
+ (`k * (Finset.univ.filter fun x => g x = f x).card ≤ (k - 1) * 2 ^ n`), then at least half of all
+ `q`-tuples `ω : Fin q → BitString n` yield a no-instance
+ `SuccinctMCSP.Instance.ofFunction f (Finset.univ.image ω) s ∉ SuccinctMCSP`. -/
+ theorem card_le_two_mul_filter_notMem_succinctMCSP {n s k M : ℕ} (hk : 1 ≤ k)
+-    (hcard : (computableFunctions n s).card ≤ 2 ^ M)
++    (hcard : (computableFunctions n s).ncard ≤ 2 ^ M)
+     {f : BooleanFunction n}
+     (hf : ∀ g ∈ computableFunctions n s,
+       k * (Finset.univ.filter fun x => g x = f x).card ≤ (k - 1) * 2 ^ n) :
+@@ -876,6 +876,7 @@ theorem card_le_two_mul_filter_notMem_succinctMCSP {n s k M : ℕ} (hk : 1 ≤ k
+       2 * (Finset.univ.filter fun ω : Fin (k * (M + 2)) → BitString n =>
+         SuccinctMCSP.Instance.ofFunction f (Finset.univ.image ω) s ∉ SuccinctMCSP).card := by
+   classical
++  have hfin := (computableFunctions n s).toFinite
+   set q := k * (M + 2)
+   let Agree (g : BooleanFunction n) : Finset (BitString n) :=
+     Finset.univ.filter fun x => g x = f x
+@@ -887,13 +888,13 @@ theorem card_le_two_mul_filter_notMem_succinctMCSP {n s k M : ℕ} (hk : 1 ≤ k
+   let Good : Finset (Fin q → BitString n) :=
+     Finset.univ.filter fun ω : Fin q → BitString n =>
+       SuccinctMCSP.Instance.ofFunction f (Finset.univ.image ω) s ∉ SuccinctMCSP
+-  have hsub : Bad ⊆ (computableFunctions n s).biUnion BadFor := by
++  have hsub : Bad ⊆ hfin.toFinset.biUnion BadFor := by
+     intro ω hω
+     have hmem : SuccinctMCSP.Instance.ofFunction f (Finset.univ.image ω) s ∈ SuccinctMCSP :=
+       (Finset.mem_filter.mp hω).2
+     obtain ⟨g, hg, hag⟩ :=
+       SuccinctMCSP.ofFunction_mem_iff_exists_mem_computableFunctions.mp hmem
+-    refine Finset.mem_biUnion.mpr ⟨g, hg, Fintype.mem_piFinset.mpr fun i => ?_⟩
++    refine Finset.mem_biUnion.mpr ⟨g, hfin.mem_toFinset.mpr hg, Fintype.mem_piFinset.mpr fun i => ?_⟩
+     exact Finset.mem_filter.mpr
+       ⟨Finset.mem_univ _, hag (ω i) (Finset.mem_image_of_mem ω (Finset.mem_univ i))⟩
+   have hBadFor_le (g : BooleanFunction n) (hg : g ∈ computableFunctions n s) :
+@@ -904,16 +905,16 @@ theorem card_le_two_mul_filter_notMem_succinctMCSP {n s k M : ℕ} (hk : 1 ≤ k
+     exact Nat.pow_le_pow_left (hf g hg) q
+   have hBad_le : k ^ q * Bad.card ≤ 2 ^ M * (k - 1) ^ q * (2 ^ n) ^ q := by
+     calc k ^ q * Bad.card
+-        ≤ k ^ q * ((computableFunctions n s).biUnion BadFor).card :=
++        ≤ k ^ q * (hfin.toFinset.biUnion BadFor).card :=
+           Nat.mul_le_mul_left _ (Finset.card_le_card hsub)
+-      _ ≤ k ^ q * ∑ g ∈ computableFunctions n s, (BadFor g).card :=
++      _ ≤ k ^ q * ∑ g ∈ hfin.toFinset, (BadFor g).card :=
+           Nat.mul_le_mul_left _ Finset.card_biUnion_le
+-      _ = ∑ g ∈ computableFunctions n s, k ^ q * (BadFor g).card := Finset.mul_sum _ _ _
+-      _ ≤ ∑ _g ∈ computableFunctions n s, (k - 1) ^ q * (2 ^ n) ^ q :=
+-          Finset.sum_le_sum fun g hg => hBadFor_le g hg
+-      _ = (computableFunctions n s).card * ((k - 1) ^ q * (2 ^ n) ^ q) := by
+-          rw [Finset.sum_const, smul_eq_mul]
+-      _ = (computableFunctions n s).card * (k - 1) ^ q * (2 ^ n) ^ q := by ring
++      _ = ∑ g ∈ hfin.toFinset, k ^ q * (BadFor g).card := Finset.mul_sum _ _ _
++      _ ≤ ∑ _g ∈ hfin.toFinset, (k - 1) ^ q * (2 ^ n) ^ q :=
++          Finset.sum_le_sum fun g hg => hBadFor_le g (hfin.mem_toFinset.mp hg)
++      _ = (computableFunctions n s).ncard * ((k - 1) ^ q * (2 ^ n) ^ q) := by
++          rw [Finset.sum_const, smul_eq_mul, ← Set.ncard_eq_toFinset_card]
++      _ = (computableFunctions n s).ncard * (k - 1) ^ q * (2 ^ n) ^ q := by ring
+       _ ≤ 2 ^ M * (k - 1) ^ q * (2 ^ n) ^ q :=
+           Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hcard)
+   have hΩpos : 0 < (2 ^ n) ^ q := by positivity
+@@ -941,13 +942,13 @@ theorem card_le_two_mul_filter_notMem_succinctMCSP {n s k M : ℕ} (hk : 1 ≤ k
+ open Classical in
+ /-- **Seed selection for the Oliveira–Santhanam reduction**
+ [OliveiraSanthanam2018, Section 3.1, proof of Lemma 16, p. 14]. If `1 ≤ k n`, `s₁ n ≤ s₂ n` and
+-`(computableFunctions n (s₂ n)).card ≤ 2 ^ M`, there are `2 ^ n` tuples of `k n * (M + 2)` inputs
++`(computableFunctions n (s₂ n)).ncard ≤ 2 ^ M`, there are `2 ^ n` tuples of `k n * (M + 2)` inputs
+ such that the sampled `SuccinctMCSP` queries at threshold `s₂ n` all accept every truth table in
+ `GapMCSP.yesSet s₁`, and some query rejects every truth table in `ApproxMCSP.noSet s₂ k`. For
+ `1 ≤ n` a coordinate projection is not a no-instance, so the union bound runs over fewer than
+ `2 ^ (2 ^ n)` no-instances and `2 ^ n` tuples suffice; for `n = 0` there is only one tuple. -/
+ theorem exists_seeds_approxMCSP {s₁ s₂ k : ℕ → ℕ} {n M : ℕ} (hk : 1 ≤ k n)
+-    (hs : s₁ n ≤ s₂ n) (hcard : (computableFunctions n (s₂ n)).card ≤ 2 ^ M) :
++    (hs : s₁ n ≤ s₂ n) (hcard : (computableFunctions n (s₂ n)).ncard ≤ 2 ^ M) :
+     ∃ ωs : Fin (2 ^ n) → Fin (k n * (M + 2)) → BitString n,
+       (∀ T : BitString (2 ^ n), List.ofFn T ∈ GapMCSP.yesSet s₁ → ∀ j,
+         SuccinctMCSP.Instance.ofFunction ((MCSP.truthTable n).symm T)
+@@ -1014,7 +1015,7 @@ truth tables. -/
+ theorem exists_formula_separating_approxMCSP_of_agrees
+     {L : Language Bool} (hag : ∀ x, x ∈ SuccinctMCSP ↔ SuccinctMCSP.enc x ∈ L)
+     {s₁ s₂ k : ℕ → ℕ} {n M B : ℕ} (hk : 1 ≤ k n) (hs : s₁ n ≤ s₂ n)
+-    (hcard : (computableFunctions n (s₂ n)).card ≤ 2 ^ M)
++    (hcard : (computableFunctions n (s₂ n)).ncard ≤ 2 ^ M)
+     (hB : ∀ m ≤ k n * (M + 2),
+       formulaSize (L.slice (SuccinctMCSP.ofFunctionEncLength n m (s₂ n))) ≤ B) :
+     ∃ F : Formula signature (2 ^ n),
+@@ -1055,14 +1056,14 @@ theorem exists_formula_separating_approxMCSP_of_agrees
+ 
+ /-- **End-to-end Oliveira–Santhanam formula construction for approximate `(1, 1 - 1 / k)-MCSP`
+ [OliveiraSanthanam2018, Section 3.1, Lemma 16, p. 14].**
+-Suppose `1 ≤ k n`, `s₁ n ≤ s₂ n`, `(computableFunctions n (s₂ n)).card ≤ 2 ^ M`, and every
++Suppose `1 ≤ k n`, `s₁ n ≤ s₂ n`, `(computableFunctions n (s₂ n)).ncard ≤ 2 ^ M`, and every
+ `(ofFunctionEncLength n m (s₂ n))`-bit slice of `SuccinctMCSP.enc '' SuccinctMCSP` with
+ `m ≤ k n * (M + 2)` has De Morgan formula size at most `L`. Then there exists a De Morgan formula
+ `F` on `2 ^ n` variables of leaf size at most `(2 ^ n + 1) * L` that separates
+ `GapMCSP.yesSet s₁` from `ApproxMCSP.noSet s₂ k` on `2 ^ n`-bit truth tables. -/
+ theorem exists_formula_separating_approxMCSP_of_succinctMCSP
+     {s₁ s₂ k : ℕ → ℕ} {n M L : ℕ} (hk : 1 ≤ k n) (hs : s₁ n ≤ s₂ n)
+-    (hcard : (computableFunctions n (s₂ n)).card ≤ 2 ^ M)
++    (hcard : (computableFunctions n (s₂ n)).ncard ≤ 2 ^ M)
+     (hL : ∀ m ≤ k n * (M + 2),
+       formulaSize (Language.slice (SuccinctMCSP.enc '' SuccinctMCSP)
+         (SuccinctMCSP.ofFunctionEncLength n m (s₂ n))) ≤ L) :
+@@ -1077,14 +1078,14 @@ theorem exists_formula_separating_approxMCSP_of_succinctMCSP
+ 
+ /-- **Contrapositive end-to-end formula hardness magnification for approximate `(1, 1 - 1 / k)-MCSP`
+ [OliveiraSanthanam2018, Section 3.1, Lemma 16, p. 14].**
+-If `1 ≤ k n`, `s₁ n ≤ s₂ n`, `(computableFunctions n (s₂ n)).card ≤ 2 ^ M`, and every De Morgan
++If `1 ≤ k n`, `s₁ n ≤ s₂ n`, `(computableFunctions n (s₂ n)).ncard ≤ 2 ^ M`, and every De Morgan
+ formula separating `GapMCSP.yesSet s₁` and `ApproxMCSP.noSet s₂ k` on `2 ^ n`-bit truth tables has
+ leaf size strictly greater than `(2 ^ n + 1) * L`, then there exists `m ≤ k n * (M + 2)` such
+ that the `(ofFunctionEncLength n m (s₂ n))`-bit slice of `SuccinctMCSP.enc '' SuccinctMCSP` has
+ De Morgan formula size strictly greater than `L`. -/
+ theorem exists_lt_formulaSize_succinctMCSP_of_approxMCSP
+     {s₁ s₂ k : ℕ → ℕ} {n M L : ℕ} (hk : 1 ≤ k n) (hs : s₁ n ≤ s₂ n)
+-    (hcard : (computableFunctions n (s₂ n)).card ≤ 2 ^ M)
++    (hcard : (computableFunctions n (s₂ n)).ncard ≤ 2 ^ M)
+     (hged : ∀ F : Formula signature (2 ^ n),
+       (∀ T : BitString (2 ^ n), List.ofFn T ∈ GapMCSP.yesSet s₁ →
+         F.eval interpretation T = true) →
+@@ -1354,38 +1355,39 @@ open Classical in
+ of truth tables `T : BitString (2 ^ n)` whose restriction to `S` is consistent with a circuit of
+ size at most `s`
+ (`SuccinctMCSP.Instance.ofFunction ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP`) is at most
+-`(computableFunctions n s).card * 2 ^ (2 ^ n - S.card)`. -/
++`(computableFunctions n s).ncard * 2 ^ (2 ^ n - S.card)`. -/
+ theorem card_filter_ofFunction_mem_succinctMCSP_le (n : ℕ) (S : Finset (BitString n)) (s : ℕ) :
+     (Finset.univ.filter fun T : BitString (2 ^ n) =>
+       SuccinctMCSP.Instance.ofFunction
+         ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP).card ≤
+-    (computableFunctions n s).card * 2 ^ (2 ^ n - S.card) := by
++    (computableFunctions n s).ncard * 2 ^ (2 ^ n - S.card) := by
++  have hfin := (computableFunctions n s).toFinite
+   let AgreeOn (g : BooleanFunction n) : Finset (BitString (2 ^ n)) :=
+     Finset.univ.filter fun T : BitString (2 ^ n) =>
+       ∀ y ∈ S, (MCSP.truthTable n).symm T y = g y
+   have hsub : (Finset.univ.filter fun T : BitString (2 ^ n) =>
+       SuccinctMCSP.Instance.ofFunction
+         ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP) ⊆
+-      (computableFunctions n s).biUnion AgreeOn := by
++      hfin.toFinset.biUnion AgreeOn := by
+     intro T hT
+     obtain ⟨g, hg, hag⟩ :=
+       SuccinctMCSP.ofFunction_mem_iff_exists_mem_computableFunctions.mp
+         (Finset.mem_filter.mp hT).2
+-    exact Finset.mem_biUnion.mpr ⟨g, hg,
++    exact Finset.mem_biUnion.mpr ⟨g, hfin.mem_toFinset.mpr hg,
+       Finset.mem_filter.mpr ⟨Finset.mem_univ T, fun y hy => (hag y hy).symm⟩⟩
+   calc (Finset.univ.filter fun T : BitString (2 ^ n) =>
+         SuccinctMCSP.Instance.ofFunction
+           ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP).card
+-      ≤ ((computableFunctions n s).biUnion AgreeOn).card := Finset.card_le_card hsub
+-    _ ≤ ∑ g ∈ computableFunctions n s, (AgreeOn g).card := Finset.card_biUnion_le
+-    _ = ∑ _g ∈ computableFunctions n s, 2 ^ (2 ^ n - S.card) :=
++      ≤ (hfin.toFinset.biUnion AgreeOn).card := Finset.card_le_card hsub
++    _ ≤ ∑ g ∈ hfin.toFinset, (AgreeOn g).card := Finset.card_biUnion_le
++    _ = ∑ _g ∈ hfin.toFinset, 2 ^ (2 ^ n - S.card) :=
+         Finset.sum_congr rfl fun g _ => card_filter_agreesOn_eq_two_pow n S g
+-    _ = (computableFunctions n s).card * 2 ^ (2 ^ n - S.card) := by
+-        rw [Finset.sum_const, smul_eq_mul]
++    _ = (computableFunctions n s).ncard * 2 ^ (2 ^ n - S.card) := by
++        rw [Finset.sum_const, smul_eq_mul, ← Set.ncard_eq_toFinset_card]
+ 
+ open Classical in
+ /-- **Oliveira–Santhanam Lemma 26 (exponential-tail form)**
+-[OliveiraSanthanam2018, Section 3.3, Lemma 26, p. 21]: if `(computableFunctions n s).card ≤ 2 ^ M`
++[OliveiraSanthanam2018, Section 3.3, Lemma 26, p. 21]: if `(computableFunctions n s).ncard ≤ 2 ^ M`
+ (in particular for `M = computableFunctionsLogBound n s`) and `M + r ≤ S.card`, then at most
+ `2 ^ (2 ^ n - r)` truth tables `T : BitString (2 ^ n)` satisfy
+ `SuccinctMCSP.Instance.ofFunction ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP`
+@@ -1393,7 +1395,7 @@ open Classical in
+ with a circuit of size at most `s` on `S`). -/
+ theorem card_filter_ofFunction_mem_succinctMCSP_le_two_pow
+     {n s M r : ℕ} {S : Finset (BitString n)}
+-    (hcard : (computableFunctions n s).card ≤ 2 ^ M) (hS : M + r ≤ S.card) :
++    (hcard : (computableFunctions n s).ncard ≤ 2 ^ M) (hS : M + r ≤ S.card) :
+     (Finset.univ.filter fun T : BitString (2 ^ n) =>
+       SuccinctMCSP.Instance.ofFunction
+         ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP).card ≤
+@@ -1404,7 +1406,7 @@ theorem card_filter_ofFunction_mem_succinctMCSP_le_two_pow
+   calc (Finset.univ.filter fun T : BitString (2 ^ n) =>
+         SuccinctMCSP.Instance.ofFunction
+           ((MCSP.truthTable n).symm T) S s ∈ SuccinctMCSP).card
+-      ≤ (computableFunctions n s).card * 2 ^ (2 ^ n - S.card) :=
++      ≤ (computableFunctions n s).ncard * 2 ^ (2 ^ n - S.card) :=
+         card_filter_ofFunction_mem_succinctMCSP_le n S s
+     _ ≤ 2 ^ M * 2 ^ (2 ^ n - S.card) := Nat.mul_le_mul_right _ hcard
+     _ = 2 ^ (M + (2 ^ n - S.card)) := (pow_add 2 M (2 ^ n - S.card)).symm
+diff --git a/CslibFrontier/Computability/MCSP/MultiNPHard/WindowCount.lean b/CslibFrontier/Computability/MCSP/MultiNPHard/WindowCount.lean
+index 4ebc40c..65abd6f 100644
+--- a/CslibFrontier/Computability/MCSP/MultiNPHard/WindowCount.lean
++++ b/CslibFrontier/Computability/MCSP/MultiNPHard/WindowCount.lean
+@@ -135,6 +135,7 @@ theorem three_mul_card_cheap_le (A : Fin t → Finset (Fin (2 ^ p))) (ℓ d : 
+         ((#(nonInputComponents (template A T)) + ℓ : ℕ) : ℕ∞)} ≤ 2 ^ (2 ^ p) := by
+   classical
+   have := Boolean.DeMorganBasis.finite_op (I := I)
++  have hfin := (computableFunctions I (p + gateCount p t) ℓ).toFinite
+   -- The tables a function of the input and the gate values recovers.
+   let Cons (F : (Fin (p + gateCount p t) → Bool) → Bool) : Finset (Fin (2 ^ p) → Bool) :=
+     {T | ∀ x, F (Fin.append x (template A T x)) = tableFun T x}
+@@ -142,7 +143,7 @@ theorem three_mul_card_cheap_le (A : Fin t → Finset (Fin (2 ^ p))) (ℓ d : 
+   have hsub : ({T : Fin (2 ^ p) → Bool |
+       ecomplexity I (fun x => Fin.append (template A T x) (single (tableFun T) x)) ≤
+         ((#(nonInputComponents (template A T)) + ℓ : ℕ) : ℕ∞)} : Finset _) ⊆
+-      (computableFunctions I (p + gateCount p t) ℓ).biUnion Cons := by
++      hfin.toFinset.biUnion Cons := by
+     intro T hT
+     rw [mem_filter] at hT
+     have hle := (card_nonInputComponents_add_ecomplexityGiven_le I (template A T)
+@@ -152,15 +153,16 @@ theorem three_mul_card_cheap_le (A : Fin t → Finset (Fin (2 ^ p))) (ℓ d : 
+       (ENat.add_le_add_iff_left (ENat.natCast_ne_top _)).mp hle
+     obtain ⟨c, hc, hsize⟩ := (ecomplexityGiven_le_iff _ _).mp hgiven
+     refine mem_biUnion.mpr ⟨fun z => c.eval I z 0, ?_, ?_⟩
+-    · exact mem_computableFunctions.mpr ⟨c, fun z => funext fun o => by
++    · exact hfin.mem_toFinset.mpr <| mem_computableFunctions.mpr ⟨c, fun z => funext fun o => by
+         rw [Subsingleton.elim o 0, single_apply], hsize⟩
+     · simp only [Cons, mem_filter, mem_univ, true_and]
+       intro x
+       rw [hc x, single_apply]
+   -- Step 2: few tables are recovered by each such function.
+-  have hfiber : ∀ F ∈ computableFunctions I (p + gateCount p t) ℓ,
++  have hfiber : ∀ F ∈ hfin.toFinset,
+       #(Cons F) ≤ 2 ^ (2 ^ p - d) := by
+     intro F hF
++    rw [hfin.mem_toFinset] at hF
+     obtain ⟨c, hc, hsize⟩ := mem_computableFunctions.mp hF
+     have hFc : ∀ z, F z = c.eval I z 0 := fun z => (congrFun (hc z) 0).symm
+     have hsupp : #c.inputSupport ≤ ℓ + 1 := by
+@@ -197,7 +199,8 @@ theorem three_mul_card_cheap_le (A : Fin t → Finset (Fin (2 ^ p))) (ℓ d : 
+       _ = 2 ^ (2 ^ p - #P) := by rw [card_powerset, card_compl, Fintype.card_fin]
+       _ ≤ 2 ^ (2 ^ p - d) := Nat.pow_le_pow_right (by norm_num) (by omega)
+   -- Step 3: the union bound.
+-  have hcount : 3 * #(computableFunctions I (p + gateCount p t) ℓ) ≤ 2 ^ d := by
++  have hcount : 3 * #hfin.toFinset ≤ 2 ^ d := by
++    rw [← Set.ncard_eq_toFinset_card]
+     have hpX := @Nat.lt_two_pow_self p
+     have hM : p + gateCount p t + ℓ + 1 ≤ 3 * (2 ^ p) ^ 2 := by
+       have h1 : 2 ^ p * p ≤ 2 ^ p * 2 ^ p := Nat.mul_le_mul_left _ hpX.le
+@@ -208,7 +211,7 @@ theorem three_mul_card_cheap_le (A : Fin t → Finset (Fin (2 ^ p))) (ℓ d : 
+     have h := three_mul_le_pow hX (hℓ.trans ht) hM (Boolean.DeMorganBasis.card_op_le I)
+       (card_computableFunctions_mul_factorial_le_of_arity_le I (p + gateCount p t) ℓ 2
+         (Boolean.DeMorganBasis.arity_le_two I))
+-    calc 3 * #(computableFunctions I (p + gateCount p t) ℓ) ≤ (2 ^ p) ^ (5 * ℓ + 5) := h
++    calc 3 * (computableFunctions I (p + gateCount p t) ℓ).ncard ≤ (2 ^ p) ^ (5 * ℓ + 5) := h
+       _ = 2 ^ (p * (5 * ℓ + 5)) := by rw [← pow_mul]
+       _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hd
+   have hdle : d ≤ 2 ^ p := by
+@@ -217,11 +220,11 @@ theorem three_mul_card_cheap_le (A : Fin t → Finset (Fin (2 ^ p))) (ℓ d : 
+   calc 3 * #{T : Fin (2 ^ p) → Bool |
+         ecomplexity I (fun x => Fin.append (template A T x) (single (tableFun T) x)) ≤
+           ((#(nonInputComponents (template A T)) + ℓ : ℕ) : ℕ∞)}
+-      ≤ 3 * #((computableFunctions I (p + gateCount p t) ℓ).biUnion Cons) :=
++      ≤ 3 * #(hfin.toFinset.biUnion Cons) :=
+         Nat.mul_le_mul_left 3 (card_le_card hsub)
+-    _ ≤ 3 * (#(computableFunctions I (p + gateCount p t) ℓ) * 2 ^ (2 ^ p - d)) :=
++    _ ≤ 3 * (#hfin.toFinset * 2 ^ (2 ^ p - d)) :=
+         Nat.mul_le_mul_left 3 (card_biUnion_le_card_mul _ _ _ hfiber)
+-    _ = 3 * #(computableFunctions I (p + gateCount p t) ℓ) * 2 ^ (2 ^ p - d) := by ring
++    _ = 3 * #hfin.toFinset * 2 ^ (2 ^ p - d) := by ring
+     _ ≤ 2 ^ d * 2 ^ (2 ^ p - d) := Nat.mul_le_mul_right _ hcount
+     _ = 2 ^ (2 ^ p) := by rw [← pow_add, Nat.add_sub_cancel' hdle]
+ 
+diff --git a/CslibFrontier/Computability/MCSP/PartialHardness/Soundness.lean b/CslibFrontier/Computability/MCSP/PartialHardness/Soundness.lean
+index 59f6da0..4f555e9 100644
+--- a/CslibFrontier/Computability/MCSP/PartialHardness/Soundness.lean
++++ b/CslibFrontier/Computability/MCSP/PartialHardness/Soundness.lean
+@@ -489,11 +489,12 @@ theorem three_mul_card_toInstance_mem_PartialMCSP_le (Δ k P : ℕ) (hP : 0 < P)
+   have hlog := log_le_of_parts hl2.le hη rfl hMr hM1 hM2 hM3 hn' hBθ
+   rw [hγ] at hc0 hlog
+   exact three_mul_card_le_of_log_le hI hk hΔ hδ₀ hδ₀' hkδ
+-    (computableFunctions (inputLength I Δ k lam) (sizeThreshold I lam P))
+-    (card_computableFunctions_le_two_pow _ _) (fun f => toInstance I Δ k lam P f ∈ PartialMCSP)
++    (computableFunctions (inputLength I Δ k lam) (sizeThreshold I lam P)).toFinite.toFinset
++    ((Set.ncard_eq_toFinset_card _ _).symm.trans_le (card_computableFunctions_le_two_pow _ _))
++    (fun f => toInstance I Δ k lam P f ∈ PartialMCSP)
+     (fun f hf => by
+       obtain ⟨h, hmem, hh⟩ := mem_iff_exists_mem_computableFunctions.1 hf
+-      exact ⟨h, hmem, agreesWith_toInstance_iff.1 hh⟩) hc0 hlog
++      exact ⟨h, (Set.Finite.mem_toFinset _).2 hmem, agreesWith_toInstance_iff.1 hh⟩) hc0 hlog
+ 
+ /-- **No soundness for any small family of functions.** Let `k` be odd, `0 ≤ δ₀ ≤ 1 / 2` with
+ `(1 - 2 δ₀) ^ k ≤ 1 / (2 Δ ²)`, and `g (log 2 - H(δ₀)) > κ log 2`. There is a constant `λ₀ ≥ 1`
+diff --git a/CslibFrontier/Computability/MCSP/Succinct.lean b/CslibFrontier/Computability/MCSP/Succinct.lean
+index 8e63263..05cedae 100644
+--- a/CslibFrontier/Computability/MCSP/Succinct.lean
++++ b/CslibFrontier/Computability/MCSP/Succinct.lean
+@@ -96,7 +96,7 @@ variable {n s : ℕ}
+ theorem mem_iff_exists_mem_computableFunctions {x : Instance} :
+     x ∈ SuccinctMCSP ↔
+       ∃ g ∈ computableFunctions x.arity x.threshold, ∀ p ∈ x.samples, g p.1 = p.2 := by
+-  simp only [mem_computableFunctions, Circuit.computes_single_iff]
++  simp only [Boolean.mem_computableFunctions, Circuit.computes_single_iff]
+   exact ⟨fun ⟨c, hc, hp⟩ => ⟨fun y => c.eval interpretation y 0, ⟨c, fun _ => rfl, hc⟩, hp⟩,
+     fun ⟨g, ⟨c, hcg, hc⟩, hp⟩ => ⟨c, hc, fun p hpx => (hcg p.1).trans (hp p hpx)⟩⟩
+ 
+diff --git a/CslibFrontier/Computability/PolyTime/BooleanAnalysis/BoundedIncidenceSemantics.lean b/CslibFrontier/Computability/PolyTime/BooleanAnalysis/BoundedIncidenceSemantics.lean
+index 3189f11..823c43a 100644
+--- a/CslibFrontier/Computability/PolyTime/BooleanAnalysis/BoundedIncidenceSemantics.lean
++++ b/CslibFrontier/Computability/PolyTime/BooleanAnalysis/BoundedIncidenceSemantics.lean
+@@ -314,7 +314,7 @@ private theorem auxDim_le_of_twenty_le {n' : ℕ} (hn : 20 ≤ n') :
+   calc ReplacementParams.auxDim n'
+       ≤ 2 ^ (Nat.clog 2 n' / 128) := ReplacementParams.auxDim_le_two_pow n'
+     _ ≤ 2 ^ (Nat.clog 2 n' - 1) := Nat.pow_le_pow_right (by omega) hdiv
+-    _ ≤ n' := (Nat.pow_pred_clog_lt_self (by omega : 1 < 2) (by omega : 1 < n')).le
++    _ ≤ n' := (Nat.pow_pred_clog_lt_self 2 (by omega : 1 < n')).le
+ 
+ private theorem scheduleParams_bounds_of_feasible {β n' b w M' : ℕ}
+     (hF : ReplacementParams.Feasible β n' b w M') :
+diff --git a/CslibFrontier/DataStructure/Dictionary/Spillover.lean b/CslibFrontier/DataStructure/Dictionary/Spillover.lean
+index c6b7c13..1575f38 100644
+--- a/CslibFrontier/DataStructure/Dictionary/Spillover.lean
++++ b/CslibFrontier/DataStructure/Dictionary/Spillover.lean
+@@ -367,7 +367,7 @@ private theorem clog_two_mul_two_pow {a : ℕ} (ha : 1 ≤ a) (m : ℕ) :
+     · have hcpos : 0 < Nat.clog 2 a := Nat.clog_pos Nat.one_lt_two hlt
+       have hsub : Nat.clog 2 a - 1 + m < Nat.clog 2 (a * 2 ^ m) := by
+         rw [Nat.lt_clog_iff_pow_lt Nat.one_lt_two, Nat.pow_add]
+-        exact Nat.mul_lt_mul_of_pos_right (Nat.pow_pred_clog_lt_self Nat.one_lt_two hlt)
++        exact Nat.mul_lt_mul_of_pos_right (Nat.pow_pred_clog_lt_self 2 hlt)
+           (Nat.two_pow_pos m)
+       omega
+ 
+diff --git a/CslibFrontier/DataStructure/Dictionary/SuccinctWhpParams.lean b/CslibFrontier/DataStructure/Dictionary/SuccinctWhpParams.lean
+index 9a03ae4..236c918 100644
+--- a/CslibFrontier/DataStructure/Dictionary/SuccinctWhpParams.lean
++++ b/CslibFrontier/DataStructure/Dictionary/SuccinctWhpParams.lean
+@@ -1274,7 +1274,7 @@ theorem slabScale_le_tMinWhp_cubed {c n_max : ℕ} (hth : whpThreshold c ≤ n_m
+       omega
+     have hL_lt : 2 ^ (ell - 1) < Nat.clog 2 n_max := by
+       rw [hell_eq]
+-      exact Nat.pow_pred_clog_lt_self Nat.one_lt_two hgt_clog
++      exact Nat.pow_pred_clog_lt_self 2 hgt_clog
+     have hclog_le : Nat.clog 2 n_max ≤ m + 1 :=
+       (Nat.clog_le_iff_le_pow Nat.one_lt_two).mpr
+         (Nat.lt_pow_succ_log_self Nat.one_lt_two n_max).le
+diff --git a/CslibFrontier/Foundations/Data/Nat/Log.lean b/CslibFrontier/Foundations/Data/Nat/Log.lean
+index c038b68..d479b4c 100644
+--- a/CslibFrontier/Foundations/Data/Nat/Log.lean
++++ b/CslibFrontier/Foundations/Data/Nat/Log.lean
+@@ -44,7 +44,7 @@ variable {b n : ℕ}
+ theorem pow_clog_le_mul (hb : 1 < b) (hn : n ≠ 0) : b ^ clog b n ≤ b * n := by
+   rcases (one_le_iff_ne_zero.2 hn).eq_or_lt with rfl | hn
+   · simpa using hb.le
+-  · have := pow_pred_clog_lt_self hb hn
++  · have := pow_pred_clog_lt_self b hn
+     rw [← succ_pred_eq_of_pos (clog_pos hb hn), pow_succ']
+     exact Nat.mul_le_mul_left _ this.le
+ 
+diff --git a/CslibFrontier/Foundations/Data/Nat/LogTwoRpow.lean b/CslibFrontier/Foundations/Data/Nat/LogTwoRpow.lean
+index 1fe1e47..d4550de 100644
+--- a/CslibFrontier/Foundations/Data/Nat/LogTwoRpow.lean
++++ b/CslibFrontier/Foundations/Data/Nat/LogTwoRpow.lean
+@@ -60,7 +60,7 @@ theorem pow_clog_le_mul_rpow_logb {a b n : ℕ} (hb : 1 < b) (ha : 1 ≤ a) (hn
+     simp only [clog_one_right, pow_zero, Nat.cast_one, Real.one_rpow, mul_one]
+     exact_mod_cast ha
+   · set k := clog b n
+-    have hlt : b ^ (k - 1) < n := pow_pred_clog_lt_self hb (by omega)
++    have hlt : b ^ (k - 1) < n := pow_pred_clog_lt_self b (by omega)
+     have hk : k = (k - 1) + 1 := (Nat.succ_pred_eq_of_pos (clog_pos hb h)).symm
+     calc ((a ^ k : ℕ) : ℝ) = (a : ℝ) * ((b : ℝ) ^ (k - 1)) ^ Real.logb b a := by
+           rw [pow_rpow_logb hb ha, Nat.cast_pow, hk, pow_succ, Nat.add_sub_cancel, mul_comm]
+diff --git a/CslibFrontier/Foundations/Data/Nat/PowClog.lean b/CslibFrontier/Foundations/Data/Nat/PowClog.lean
+index e0478d0..8224fcd 100644
+--- a/CslibFrontier/Foundations/Data/Nat/PowClog.lean
++++ b/CslibFrontier/Foundations/Data/Nat/PowClog.lean
+@@ -31,7 +31,7 @@ namespace Nat
+ theorem pow_clog_lt_mul {b n : ℕ} (hb : 1 < b) (hn : n ≠ 0) : b ^ clog b n < b * n := by
+   rcases (one_le_iff_ne_zero.2 hn).eq_or_lt with rfl | hn
+   · simpa using hb
+-  · have h := pow_pred_clog_lt_self hb hn
++  · have h := pow_pred_clog_lt_self b hn
+     rw [← succ_pred_eq_of_pos (clog_pos hb hn), pow_succ']
+     exact Nat.mul_lt_mul_of_pos_left h (by omega)
+ 
+diff --git a/CslibFrontier/Foundations/NumberTheory/AKS/SmallR.lean b/CslibFrontier/Foundations/NumberTheory/AKS/SmallR.lean
+index b966cac..a1c5569 100644
+--- a/CslibFrontier/Foundations/NumberTheory/AKS/SmallR.lean
++++ b/CslibFrontier/Foundations/NumberTheory/AKS/SmallR.lean
+@@ -222,7 +222,7 @@ theorem exists_lt_orderOf_logb {n : ℕ} (hn : 2 ≤ n) :
+   -- `c ≤ 2 log₂ n`, since `2^(c - 1) < n`.
+   have hcpred : ((c - 1 : ℕ) : ℝ) < Real.logb 2 n := by
+     rw [Real.lt_logb_iff_rpow_lt one_lt_two hn0, Real.rpow_natCast]
+-    exact_mod_cast Nat.pow_pred_clog_lt_self one_lt_two (by omega)
++    exact_mod_cast Nat.pow_pred_clog_lt_self 2 (by omega)
+   have hc1 : 1 ≤ c := Nat.clog_pos one_lt_two (by omega)
+   have hc2 : (c : ℝ) ≤ 2 * Real.logb 2 n := by
+     have : ((c - 1 : ℕ) : ℝ) = c - 1 := by push_cast [Nat.cast_sub hc1]; ring
+diff --git a/CslibFrontier/Logics/Propositional/CSP/Planar/Embedding/Append.lean b/CslibFrontier/Logics/Propositional/CSP/Planar/Embedding/Append.lean
+index e9d27dc..dd84636 100644
+--- a/CslibFrontier/Logics/Propositional/CSP/Planar/Embedding/Append.lean
++++ b/CslibFrontier/Logics/Propositional/CSP/Planar/Embedding/Append.lean
+@@ -107,17 +107,11 @@ theorem argumentSuccessor_appendOccurrenceEquiv (F H : CSP Rel V)
+     · rfl
+     · simp only [argumentSuccessor, appendOccurrenceEquiv, Equiv.ofBijective_apply,
+         appendOccurrence, Sum.map_inl, val_finRotate, List.getElem_append_left o.1.isLt]
+-      change (if o.2.val + 1 = F[o.1.val].scope.length then 0 else o.2.val + 1) =
+-        (finRotate _ o.2).val
+-      rw [val_finRotate]
+   | inr o =>
+     apply Occurrence.eq_of_positions
+     · rfl
+     · simp only [argumentSuccessor, appendOccurrenceEquiv, Equiv.ofBijective_apply,
+         appendOccurrence, Sum.map_inr, val_finRotate,
+         List.getElem_append_right (Nat.le_add_right F.length o.1.val), Nat.add_sub_cancel_left]
+-      change (if o.2.val + 1 = H[o.1.val].scope.length then 0 else o.2.val + 1) =
+-        (finRotate _ o.2).val
+-      rw [val_finRotate]
+ 
+ end Cslib.Complexity.CSP
+diff --git a/CslibFrontier/MachineLearning/UniformLearning/CIKK/Parameters.lean b/CslibFrontier/MachineLearning/UniformLearning/CIKK/Parameters.lean
+index b92ca06..68e6d3c 100644
+--- a/CslibFrontier/MachineLearning/UniformLearning/CIKK/Parameters.lean
++++ b/CslibFrontier/MachineLearning/UniformLearning/CIKK/Parameters.lean
+@@ -250,7 +250,7 @@ theorem log_le_cikkSamples (e g h : ℕ) :
+ /-- **`k` is linear in `g`**: `k ≤ 2 ^ (e + 10) (6g + 3e + 36)`. -/
+ theorem cikkK_le (e g : ℕ) : cikkK e g ≤ 2 ^ (e + 10) * (6 * g + 3 * e + 36) := by
+   have hL : 0 < Nat.clog 2 (6 * g + 3 * e + 36) := Nat.clog_pos (by norm_num) (by omega)
+-  have hlt := Nat.pow_pred_clog_lt_self (b := 2) (x := 6 * g + 3 * e + 36) (by norm_num)
++  have hlt := Nat.pow_pred_clog_lt_self (b := 2) (x := 6 * g + 3 * e + 36)
+     (by omega)
+   simp only [cikkK, cikkLogK]
+   generalize Nat.clog 2 (6 * g + 3 * e + 36) = L at hL hlt ⊢
+diff --git a/CslibFrontier/Probability/PairwiseIndependentHash/ConditionalAveraging.lean b/CslibFrontier/Probability/PairwiseIndependentHash/ConditionalAveraging.lean
+index 2055316..7a4144a 100644
+--- a/CslibFrontier/Probability/PairwiseIndependentHash/ConditionalAveraging.lean
++++ b/CslibFrontier/Probability/PairwiseIndependentHash/ConditionalAveraging.lean
+@@ -127,8 +127,7 @@ theorem coordMove_symm (g : SpecialLinearGroup (Fin H) ℤ) (c : Fin H → ℤ)
+         c)) i : ℤ) : ZMod L)) = -((SpecialLinearGroup.map (Int.castRingHom (ZMod L)) g⁻¹ :
+           Matrix (Fin H) (Fin H) (ZMod L)) *ᵥ fun i ↦ (c i : ZMod L)) := by
+       ext i
+-      rw [Pi.neg_apply, Pi.neg_apply, Int.cast_neg, SpecialLinearGroup.map_apply_coe,
+-        RingHom.mapMatrix_apply]
++      rw [Pi.neg_apply, Pi.neg_apply, Int.cast_neg, SpecialLinearGroup.map_apply_coe]
+       exact congrArg Neg.neg (RingHom.map_mulVec (Int.castRingHom (ZMod L)) _ c i)
+     simp only [coordMove, Equiv.prodCongr_apply, Prod.map_snd, affineSL_apply, hc, mulVec_add,
+       mulVec_neg, mulVec_mulVec, ← SpecialLinearGroup.coe_mul, ← map_mul, mul_inv_cancel, map_one,
+@@ -267,7 +266,7 @@ theorem variantMove_wrap_eq [NeZero L] (hL : L ≤ P) {y : ZMod P}
+         A.1.eval y) i = ((((g : Matrix _ _ ℤ) *ᵥ fun j ↦ ((A.1.eval y j).val : ℤ)) i : ℤ) :
+           ZMod P) := by
+       conv_lhs => rw [hrep]
+-      rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
++      rw [SpecialLinearGroup.map_apply_coe]
+       exact (RingHom.map_mulVec (Int.castRingHom (ZMod P)) _ _ i).symm
+     have hLmod : (((SpecialLinearGroup.map (Int.castRingHom (ZMod L)) g : Matrix _ _ (ZMod L)) *ᵥ
+         fun j ↦ (((A.1.eval y j).val : ℕ) : ZMod L)) i + (c i : ZMod L)) =
+@@ -276,8 +275,7 @@ theorem variantMove_wrap_eq [NeZero L] (hL : L ≤ P) {y : ZMod P}
+           Int.castRingHom (ZMod L) ∘ fun j ↦ ((A.1.eval y j).val : ℤ) := by
+         ext j
+         simp
+-      rw [wrapTarget, Pi.add_apply, Int.cast_add, SpecialLinearGroup.map_apply_coe,
+-        RingHom.mapMatrix_apply, hcast]
++      rw [wrapTarget, Pi.add_apply, Int.cast_add, SpecialLinearGroup.map_apply_coe, hcast]
+       exact congrArg (· + (c i : ZMod L))
+         (RingHom.map_mulVec (Int.castRingHom (ZMod L)) _ _ i).symm
+     have hval : ((((wrapTarget g c (A.1.eval y) i : ℤ) : ZMod L).val : ℕ) : ZMod P) =
+diff --git a/CslibFrontierTests/CircuitSizeHierarchy.lean b/CslibFrontierTests/CircuitSizeHierarchy.lean
+index 2f83ae3..9067a6e 100644
+--- a/CslibFrontierTests/CircuitSizeHierarchy.lean
++++ b/CslibFrontierTests/CircuitSizeHierarchy.lean
+@@ -35,9 +35,10 @@ example (n : ℕ) (hn : 100 ≤ n) :
+     #{f : BooleanFunction n |
+       ((complexity interpretation (single f) + n : ℕ) : ℝ) < 2 ^ n / (10 * n)} ≤
+       2 ^ (2 ^ n / 4) := by
+-  refine (Finset.card_le_card fun f hf => ?_).trans
++  rw [← Set.ncard_coe_finset]
++  refine (Set.ncard_le_ncard (fun f hf => ?_) (Set.toFinite _)).trans
+     (card_computableFunctions_two_pow_div_five_mul_le (by omega))
+-  rw [Finset.mem_filter] at hf
++  rw [Finset.mem_coe, Finset.mem_filter] at hf
+   rw [mem_computableFunctions_iff_complexity_le, Nat.le_div_iff_mul_le (by omega)]
+   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+   rw [lt_div_iff₀ (by positivity)] at hf
+diff --git a/CslibFrontierTests/FormulaMagnification.lean b/CslibFrontierTests/FormulaMagnification.lean
+index 22da2a5..c2ed360 100644
+--- a/CslibFrontierTests/FormulaMagnification.lean
++++ b/CslibFrontierTests/FormulaMagnification.lean
+@@ -44,7 +44,7 @@ example :
+ 
+ private theorem eq_proj_of_mem_computableFunctions_zero {g : BooleanFunction 1}
+     (hg : g ∈ computableFunctions 1 0) : g = fun x : BitString 1 => x 0 := by
+-  rw [mem_computableFunctions] at hg
++  rw [Boolean.mem_computableFunctions] at hg
+   obtain ⟨c, hc, hsize⟩ := hg
+   have h0 : c.size = 0 := Nat.le_zero.mp hsize
+   funext x
+@@ -57,10 +57,10 @@ private theorem eq_proj_of_mem_computableFunctions_zero {g : BooleanFunction 1}
+     exact (Fin.cast h0 k).elim0
+ 
+ private theorem card_computableFunctions_one_zero_le :
+-    (computableFunctions 1 0).card ≤ 2 ^ 1 := by
++    (computableFunctions 1 0).ncard ≤ 2 ^ 1 := by
+   have hsub : computableFunctions 1 0 ⊆ {fun x : BitString 1 => x 0} := fun g hg =>
+-    Finset.mem_singleton.mpr (eq_proj_of_mem_computableFunctions_zero hg)
+-  exact (Finset.card_le_card hsub).trans (by decide)
++    Set.mem_singleton_iff.mpr (eq_proj_of_mem_computableFunctions_zero hg)
++  exact (Set.ncard_le_ncard hsub (Set.finite_singleton _)).trans (by simp)
+ 
+ -- Concrete check of `ApproxMCSP.noSet`: the 1-input constant `true` truth table `![true, true]`
+ -- belongs to `ApproxMCSP.noSet (fun _ => 0) (fun _ => 2)` because the sole 0-gate function
+diff --git a/CslibFrontierTests/HardCoreSet.lean b/CslibFrontierTests/HardCoreSet.lean
+index 7a589a7..3954929 100644
+--- a/CslibFrontierTests/HardCoreSet.lean
++++ b/CslibFrontierTests/HardCoreSet.lean
+@@ -77,7 +77,7 @@ elements against circuits without gates, with advantage `2 γ = 1 / 4` for `γ =
+ example : ∃ H, IsHardCoreSet (parity 13) 0 (1 / 2) (0 + 2 * (1 / 8)) H := by
+   refine isHardCoreMeasure_parity.exists_isHardCoreSet (by norm_num) (by norm_num) le_rfl
+     (by norm_num) (by norm_num) ?_
+-  have hC : (#(Boolean.computableFunctions 13 0) : ℝ) ≤ 13 := by
++  have hC : ((Boolean.computableFunctions 13 0).ncard : ℝ) ≤ 13 := by
+     have h := card_computableFunctions_mul_factorial_le 13 0
+     norm_num at h
+     exact_mod_cast h
+@@ -96,7 +96,7 @@ hardness for size `86 s + 15138` and the counting condition give a hard-core set
+ example {n s : ℕ} (f : BooleanFunction n)
+     (hf : ∀ g : BooleanFunction n, complexity interpretation (single g) ≤ 86 * s + 15138 →
+       (#{x | g x = f x} : ℝ) / 2 ^ n ≤ 1 - 1 / 2)
+-    (hcount : (#(Boolean.computableFunctions n s) + 1) *
++    (hcount : ((Boolean.computableFunctions n s).ncard + 1) *
+       Real.exp (-2 * (1 / 16 * (1 / 2) * (1 - 1 / 2)) ^ 2 * 2 ^ n) < 1) :
+     ∃ H, IsHardCoreSet f s (1 / 2) (1 / 8 + 2 * (1 / 16)) H :=
+   exists_isHardCoreSet (T := 86) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+diff --git a/CslibFrontierTests/HybridPrediction.lean b/CslibFrontierTests/HybridPrediction.lean
+index a50cd6f..1a32b80 100644
+--- a/CslibFrontierTests/HybridPrediction.lean
++++ b/CslibFrontierTests/HybridPrediction.lean
+@@ -73,7 +73,7 @@ example : (#{f : Fin 3 → Bool |
+ 
+ example : Circuits.Boolean.computableFunctionsLogBound 2 3 = 36 := by decide
+ 
+-example (n s : ℕ) : (Circuits.Boolean.computableFunctions n s).card ≤
++example (n s : ℕ) : (Circuits.Boolean.computableFunctions n s).ncard ≤
+     2 ^ ((s + 1) * (2 * (n + s + 1) + 3)) :=
+   (Circuits.Boolean.card_computableFunctions_le_two_pow n s).trans
+     (Nat.pow_le_pow_right (by decide) (Circuits.Boolean.computableFunctionsLogBound_le_poly n s))
+diff --git a/lake-manifest.json b/lake-manifest.json
+index 46e9d16..5f3f8b2 100644
+--- a/lake-manifest.json
++++ b/lake-manifest.json
+@@ -5,27 +5,27 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "98f9a62ac1fafa0d5091bbd78bc24091c5923aab",
++   "rev": "22b39634cb3dc80d829683ad1f65c5680b722309",
+    "name": "cslib",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "98f9a62ac1fafa0d5091bbd78bc24091c5923aab",
++   "inputRev": "22b39634cb3dc80d829683ad1f65c5680b722309",
+    "inherited": false,
+    "configFile": "lakefile.toml"},
+   {"url": "https://github.com/leanprover-community/mathlib4",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "bbff2954fe5ee3b7a4b33cc26ef873a1c3277d91",
++   "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "name": "mathlib",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "bbff2954fe5ee3b7a4b33cc26ef873a1c3277d91",
++   "inputRev": "v4.36.0",
+    "inherited": true,
+    "configFile": "lakefile.lean"},
+   {"url": "https://github.com/leanprover-community/plausible",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "129d1ba9a16bc0660f46c79e9fb041ef5d5d80de",
++   "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+    "name": "plausible",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -35,7 +35,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "c61286b7b63cbfd563b28e11e81d0a18233a044a",
++   "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+    "name": "LeanSearchClient",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -45,7 +45,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "e5d5639bedc7feecfbcb98e30b3bf26463d9f722",
++   "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+    "name": "importGraph",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -55,7 +55,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "16259c0d07d61ee37d999d05b5cf96338b8daa11",
++   "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+    "name": "proofwidgets",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -65,7 +65,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "7d11bfa88558f8d3d90afdf6bd877ed70001498d",
++   "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "name": "aesop",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+@@ -75,7 +75,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "b0256621cb88178e9ad932a53633077b3029e621",
++   "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "name": "Qq",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+@@ -85,7 +85,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "4af7237d146261353907b06a01b6f3fc06cfa067",
++   "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "name": "batteries",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -95,10 +95,10 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover",
+-   "rev": "c09cb1e4f1e6e1c231a1175a12b681b075054a1b",
++   "rev": "50810f72af7618bee62fe9800dc26e806c188703",
+    "name": "Cli",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.36.0-rc2",
++   "inputRev": "v4.36.0",
+    "inherited": true,
+    "configFile": "lakefile.toml"}],
+  "name": "«cslib-frontier»",
+diff --git a/lakefile.toml b/lakefile.toml
+index 10f1364..e91114f 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -33,7 +33,7 @@ autoImplicit = false
+ [[require]]
+ name = "cslib"
+ git = "https://github.com/leanprover/cslib"
+-rev = "98f9a62ac1fafa0d5091bbd78bc24091c5923aab"
++rev = "22b39634cb3dc80d829683ad1f65c5680b722309"
+ 
+ [[lean_lib]]
+ name = "CslibFrontier"
+diff --git a/lean-toolchain b/lean-toolchain
+index 0fc4336..00f8483 100644
+--- a/lean-toolchain
++++ b/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.36.0-rc2
++leanprover/lean4:v4.36.0

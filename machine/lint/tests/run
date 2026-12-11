@@ -1,0 +1,55 @@
+#!/bin/bash
+# run <machine-library> [<parallel>]
+#
+# Tests of the two linters of the machine setting: the lint of the encoding
+# (../EncodingLint.lean) and the lint of the running time of an encoder and
+# of a decoder (../EncodingTimeLint.lean). Each file of cases/ is a statement
+# file over Problem.lean (the encoded type may be another one) with, in
+# comments, what the linters have to say of it:
+#
+#   -- expect: clean                 the lint of the encoding flags nothing
+#   -- expect: <kind>                it has a flag of that kind; one line per kind
+#   -- expect-time: clean            the lint of running time flags nothing
+#   -- expect-time: <side> <kind>    it has a flag of that kind on the decoder (dec)
+#
+# A case passes when the set of kinds of the flags of the first linter is
+# exactly the expected one and, when the case has a line `expect-time`, the
+# set of pairs (side, kind) of the flags of the second one on the decoder is
+# too: a case chooses its encoder to be flagged by the first linter, not to
+# pass the second. <machine-library> is a checkout of the machine library at
+# the version of ../../CSLIB_FRONTIER_COMMIT with the patch applied, built
+# (lake build); `lean` must be the one of its toolchain. Exit status 0 when
+# every case passes.
+set -uo pipefail
+lib=$(cd "${1:?usage: run <machine-library> [<parallel>]}" && pwd); par=${2:-4}
+here=$(cd "$(dirname "$0")" && pwd); lint=$here/..
+S=$(mktemp -d -t machine-lint-XXXXXX); trap 'rm -rf "$S"' EXIT
+export LIBPATH=$(ls -d "$lib"/.lake/build/lib/lean "$lib"/.lake/packages/*/.lake/build/lib/lean | tr '\n' ':')
+one() {
+  local f=$1 id o; id=$(basename "$f" .lean); o=$S/$id; mkdir -p "$o"
+  cp "$lib/lean-toolchain" "$here/Problem.lean" "$lint/EncodingLint.lean" "$lint/EncodingTimeLint.lean" "$lint/Coding.lean" "$o/"
+  cp "$f" "$o/Spec.lean"; cd "$o" || return
+  export LEAN_PATH=$LIBPATH$o
+  lean -o Problem.olean Problem.lean > problem.log 2>&1 || { echo "ERROR $id: Problem.lean does not compile"; return; }
+  lean -o Coding.olean Coding.lean > coding.log 2>&1 || { echo "ERROR $id: Coding.lean does not compile"; return; }
+  lean -o Spec.olean Spec.lean > spec.log 2>&1 || { echo "ERROR $id: the case does not compile ($(grep -m1 error spec.log | cut -c1-150))"; return; }
+  lean EncodingLint.lean > lint.tsv 2> lint.err
+  tail -1 lint.tsv | grep -q "LINT DONE" || { echo "ERROR $id: the lint did not end"; return; }
+  local want got
+  want=$(grep '^-- expect: ' Spec.lean | sed 's/^-- expect: //' | grep -v '^clean$' | sort -u)
+  got=$(awk -F'\t' '$1=="FLAG"{print $3}' lint.tsv | sort -u)
+  [ "$want" = "$got" ] || { echo "FAIL  $id: expected [$(echo $want)], got [$(echo $got)]"; return; }
+  if grep -q '^-- expect-time: ' Spec.lean; then
+    lean EncodingTimeLint.lean > time.tsv 2> time.err
+    tail -1 time.tsv | grep -q "LINT DONE" || { echo "ERROR $id: the lint of running time did not end"; return; }
+    want=$(grep '^-- expect-time: ' Spec.lean | sed 's/^-- expect-time: //' | grep -v '^clean$' | sort -u)
+    got=$(awk -F'\t' '$1=="FLAG" && $2=="dec"{print "dec "$4}' time.tsv | sort -u)
+    [ "$want" = "$got" ] || { echo "FAIL  $id: running time, expected [$(echo $want)], got [$(echo $got)]"; return; }
+  fi
+  echo "ok    $id"
+}
+export -f one; export S here lint lib
+out=$(ls "$here"/cases/*.lean | xargs -P "$par" -I{} bash -c 'one "$1"' _ {} | sort)
+echo "$out"
+echo "$(echo "$out" | grep -c '^ok') passed, $(echo "$out" | grep -c -v '^ok') failed"
+! echo "$out" | grep -q -v '^ok'
