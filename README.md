@@ -1,12 +1,14 @@
 # Machine-checking two years of database theory complexity results: results and data
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25094249.svg)](https://doi.org/10.5281/zenodo.25094249)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.18682-b31b1b)](https://arxiv.org/abs/2612.18682)
 
 This repository has the Lean files and the data of the study reported in the paper
 “Machine-Checking Two Years of Database Theory Complexity Results, with Logic and with
-Machines”, by Pierre Senellart and Anton Gnatenko: every hardness or completeness result
-of PODS and ICDT 2025 and 2026 stated for a class that both libraries of the study
-define, formalized in Lean by a language model from the published text, in two settings.
+Machines” ([arXiv:2612.18682](https://arxiv.org/abs/2612.18682)), by Pierre Senellart
+and Anton Gnatenko: every hardness or completeness result of PODS and ICDT 2025 and 2026
+stated for a class that both libraries of the study define, formalized in Lean by a
+language model from the published text, in two settings.
 
 The logical setting uses the library
 [DescriptiveComplexity](https://github.com/PierreSenellart/descriptive-complexity) at
